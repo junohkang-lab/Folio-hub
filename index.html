@@ -752,7 +752,7 @@
       return streak;
     }
 
-    // ==================== VERIFIED CURATION ENGINE (GEMINI + OPENALEX) ====================
+    // ==================== VERIFIED CURATION ENGINE (GEMINI + OPENALEX + WIKIMEDIA) ====================
     const apiKeyInput = document.getElementById("gemini-api-key");
     apiKeyInput.value = localStorage.getItem("folio_gemini_api_key") || "";
 
@@ -862,7 +862,30 @@
     }
 
     async function curateDailyTexts(isReshuffle = false) {
-      const isEssayMode = prefs.format === "Essays & Longform Articles";
+      const genBtn = document.getElementById("generate-reading-btn");
+      const reshuffleBtn = document.getElementById("reshuffle-reading-btn");
+      const key = apiKeyInput.value.trim();
+
+      state.readingPrefs = readCurrentPrefsFromUI();
+      const prefs = state.readingPrefs;
+
+      if (!key) {
+        alert("Enter your Google Gemini API key in the Curation Specifications box first.");
+        apiKeyInput.focus();
+        return;
+      }
+
+      if (isReshuffle && state.readingList.length) {
+        const currentTitles = state.readingList.map(r => r.title);
+        state.rejectedTitles = [...new Set([...(state.rejectedTitles || []), ...currentTitles])].slice(-40);
+      }
+
+      genBtn.disabled = true;
+      reshuffleBtn.disabled = true;
+      genBtn.textContent = isReshuffle ? "Reshuffling..." : "Discovering...";
+
+      try {
+        const isEssayMode = prefs.format === "Essays & Longform Articles";
         const isBookMode = prefs.format === "Book Chapters & Excerpts";
         const isMixedMode = prefs.format === "Mixed Formats";
 
@@ -881,28 +904,6 @@ Generate 2 distinct search queries (3 to 5 keywords each, no quotes or boolean o
 
 Return ONLY a valid JSON array of 2 objects with keys:
 - "searchQuery": 3-5 concise search keywords
-- "angleExplanation": 1 concise sentence explaining why this angle fulfills "${prefs.intent}"`;
-      }
-
-      if (isReshuffle && state.readingList.length) {
-        const currentTitles = state.readingList.map(r => r.title);
-        state.rejectedTitles = [...new Set([...(state.rejectedTitles || []), ...currentTitles])].slice(-40);
-      }
-
-      genBtn.disabled = true;
-      reshuffleBtn.disabled = true;
-      genBtn.textContent = isReshuffle ? "Reshuffling..." : "Discovering...";
-
-      try {
-        // Step 1: Ask Gemini to generate 2 distinct, angle-specific search queries + editorial framing (no guessed URLs)
-        const prompt = `You are a research curator helping a reader explore "${prefs.subjects}" with the goal: "${prefs.intent}".
-Difficulty level: ${prefs.difficulty}. Preferred format: ${prefs.format}.
-${isReshuffle ? "The reader clicked Reshuffle—pick two fresh, unexpected sub-angles or interdisciplinary bridges they haven't seen yet." : ""}
-
-Generate 2 distinct, high-precision scholarly/literature search queries (3 to 6 keywords each, no quotes or boolean operators) that will uncover real, existing articles, reviews, or foundational papers matching this reading goal.
-
-Return ONLY a valid JSON array of 2 objects with keys:
-- "searchQuery": 3-6 concise search keywords for querying an academic/literature index
 - "angleExplanation": 1 concise sentence explaining why this angle fulfills "${prefs.intent}"`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
@@ -925,7 +926,6 @@ Return ONLY a valid JSON array of 2 objects with keys:
         const rawText = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
         const angles = JSON.parse(rawText);
 
-        // Step 2: Query OpenAlex live database for real, existing works with verified URLs
         const rejectedSet = new Set((state.rejectedTitles || []).map(t => t.toLowerCase()));
         const pickedTitles = new Set();
         const verifiedPicks = [];
@@ -964,42 +964,6 @@ Return ONLY a valid JSON array of 2 objects with keys:
           if (!candidates.length) {
             candidates = await searchOpenAlexWorks(q, false, isReshuffle, oaFormatFilter);
           }
-
-          const chosen = candidates.find(w => {
-            const title = (w.title || "").trim();
-            if (!title) return false;
-            const lower = title.toLowerCase();
-            return !rejectedSet.has(lower) && !pickedTitles.has(lower);
-          });
-
-          if (chosen) {
-            pickedTitles.add(chosen.title.trim().toLowerCase());
-            const authors = (chosen.authorships || [])
-              .slice(0, 3)
-              .map(a => a?.author?.display_name)
-              .filter(Boolean)
-              .join(", ") || "Unknown Author";
-            const venue = chosen?.primary_location?.source?.display_name || (chosen.publication_year ? `Published ${chosen.publication_year}` : "");
-            const linkInfo = extractRealLink(chosen);
-            const abstractSnippet = reconstructAbstract(chosen.abstract_inverted_index);
-
-            verifiedPicks.push({
-              id: `oa-${Date.now()}-${i}`,
-              title: chosen.title.trim(),
-              author: authors + ((chosen.authorships || []).length > 3 ? " et al." : ""),
-              venue: venue ? `${venue}${chosen.publication_year ? ` (${chosen.publication_year})` : ""}` : "",
-              format: chosen.type ? chosen.type.replace(/-/g, " ") : prefs.format,
-              difficulty: prefs.difficulty,
-              whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
-              summary: abstractSnippet || "Abstract not indexed in open metadata—click the verified link below to view the full record and text.",
-              directUrl: linkInfo.url,
-              isOpenAccess: linkInfo.isOpenAccess,
-              accessNote: linkInfo.note,
-              completed: false,
-              notes: ""
-            });
-          }
-        }
 
           const chosen = candidates.find(w => {
             const title = (w.title || "").trim();
