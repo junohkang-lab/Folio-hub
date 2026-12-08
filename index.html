@@ -343,7 +343,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100">
           <p class="text-xs text-stone-500">Gemini API Key (stored locally in your browser for live AI discovery):
-            <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="ml-2 text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-44 focus:outline-none focus:border-indigo-600" />
+            <input id="gemini-api-key" type="password" placeholder="AQ... or AIzaSy..." class="ml-2 text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-44 focus:outline-none focus:border-indigo-600" />
           </p>
           <button id="save-read-prefs-btn" class="text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 px-3 py-1.5 rounded-lg">Save Preferences</button>
         </div>
@@ -430,16 +430,15 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     // Your Firebase Configuration (Project: folio-b18a0)
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCW02PWB9gZjB5hWbLNRLzVp2jl6sO7GPs",
-  authDomain: "folio-b18a0.firebaseapp.com",
-  projectId: "folio-b18a0",
-  storageBucket: "folio-b18a0.firebasestorage.app",
-  messagingSenderId: "709715457380",
-  appId: "1:709715457380:web:265b5d8be5a5b41245f671",
-  measurementId: "G-EWJEXS1YBD"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW02PWB9gZjB5hWbLNRLzVp2jl6s07GPs",
+      authDomain: "folio-b18a0.firebaseapp.com",
+      projectId: "folio-b18a0",
+      storageBucket: "folio-b18a0.firebasestorage.app",
+      messagingSenderId: "709715457380",
+      appId: "1:709715457380:web:265b5d8be5a5b41245f671",
+      measurementId: "G-EWJEXS1YBD"
+    };
 
     let auth = null;
     let db = null;
@@ -456,7 +455,7 @@ const firebaseConfig = {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
-    const STORAGE_KEY = "folio_hub_state_v3";
+    const STORAGE_KEY = "folio_hub_state_v4";
     const defaultState = {
       dailyGoal: 120,
       sessions: [],
@@ -478,6 +477,8 @@ const firebaseConfig = {
           difficulty: "Intermediate",
           whyPicked: "Builds a clear mental model of how decentralized systems coordinate information without central control.",
           summary: "Explores how dispersed local knowledge is communicated across society through price signals rather than a single planner.",
+          directUrl: "https://www.econlib.org/library/Essays/hykKnw.html",
+          accessNote: "",
           completed: false,
           notes: ""
         },
@@ -489,6 +490,8 @@ const firebaseConfig = {
           difficulty: "Introductory",
           whyPicked: "Provides the foundational vocabulary of stocks, flows, and feedback loops for studying complex systems.",
           summary: "Introduces how simple feedback mechanisms govern behavior across ecology, economics, and everyday habits.",
+          directUrl: "",
+          accessNote: "No direct free full-text link available (copyrighted print/ebook edition).",
           completed: false,
           notes: ""
         }
@@ -767,6 +770,15 @@ const firebaseConfig = {
       alert("Daily reading preferences saved.");
     });
 
+    function sanitizeUrl(url) {
+      if (!url || typeof url !== "string") return "";
+      const trimmed = url.trim();
+      if (!/^https?:\/\//i.test(trimmed)) return "";
+      // Reject Vertex AI grounding redirect URLs if returned instead of destination URLs
+      if (trimmed.includes("vertexaisearch.cloud.google.com/grounding-api-redirect")) return "";
+      return trimmed;
+    }
+
     async function curateDailyTexts(isReshuffle = false) {
       const genBtn = document.getElementById("generate-reading-btn");
       const reshuffleBtn = document.getElementById("reshuffle-reading-btn");
@@ -776,7 +788,7 @@ const firebaseConfig = {
       const prefs = state.readingPrefs;
 
       if (!key) {
-        alert("Enter your free Google AI Studio Gemini API key in the Curation Specifications box first so AI can discover texts for you.");
+        alert("Enter your Google Gemini API key in the Curation Specifications box first.");
         apiKeyInput.focus();
         return;
       }
@@ -802,47 +814,66 @@ Based on their loose keyword hints and reading goal, select exactly 2 specific, 
 - Target Difficulty: ${prefs.difficulty}
 - Preferred Format: ${prefs.format}${avoidClause}
 
-Select 2 distinct, genuinely illuminating texts (essays, papers, or book chapters) that fit their reading goal without relying on overly obvious clichés.
-Return ONLY a valid JSON array of 2 objects, each with keys:
+Use Google Search to verify real publications and check whether a direct, publicly accessible URL exists to read the full text or paper (e.g., arXiv, PubMed Central, author's website, Stanford Encyclopedia of Philosophy, open-access journal, or reputable online magazine).
+- If a direct, valid URL to read the text exists, include it in "directUrl" and leave "accessNote" as "".
+- If the text is a print book, paywalled journal without an open-access PDF/HTML link, or otherwise lacks a direct link to read online, set "directUrl" to "" and explain briefly in "accessNote" why no direct link is available (e.g., "No direct free link available — paywalled journal article" or "No direct link available — print/ebook chapter"). Never invent or guess a URL.
+
+Return ONLY a valid JSON array of 2 objects (no markdown fences), each with keys:
 - "title": exact title of the piece
 - "author": author's full name
 - "format": short format label (e.g., "Essay", "Paper", "Book Chapter")
 - "difficulty": difficulty level
 - "whyPicked": 1 concise sentence explaining why this specific piece fits their goal ("${prefs.intent}")
-- "summary": 2 concise sentences summarizing its core argument or insight.`;
+- "summary": 2 concise sentences summarizing its core argument or insight
+- "directUrl": verified https:// URL to read the text directly, or "" if unavailable
+- "accessNote": "" if directUrl is provided, otherwise a brief note stating that no direct link is available and why.`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }],
             generationConfig: {
-              responseMimeType: "application/json",
               temperature: isReshuffle ? 0.95 : 0.75
             }
           })
         });
+
         const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-        const items = JSON.parse(rawText);
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status} error from Gemini API`);
+        }
+
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const rawText = parts.map(p => p.text || "").join("").trim();
+        const cleanedJson = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        const items = JSON.parse(cleanedJson);
 
         if (Array.isArray(items) && items.length) {
-          state.readingList = items.slice(0, 2).map((item, i) => ({
-            id: `ai-${Date.now()}-${i}`,
-            title: item.title || "Untitled",
-            author: item.author || "Unknown",
-            format: item.format || prefs.format,
-            difficulty: item.difficulty || prefs.difficulty,
-            whyPicked: item.whyPicked || "",
-            summary: item.summary || "",
-            completed: false,
-            notes: ""
-          }));
+          state.readingList = items.slice(0, 2).map((item, i) => {
+            const validUrl = sanitizeUrl(item.directUrl);
+            return {
+              id: `ai-${Date.now()}-${i}`,
+              title: item.title || "Untitled",
+              author: item.author || "Unknown",
+              format: item.format || prefs.format,
+              difficulty: item.difficulty || prefs.difficulty,
+              whyPicked: item.whyPicked || "",
+              summary: item.summary || "",
+              directUrl: validUrl,
+              accessNote: validUrl ? "" : (item.accessNote || "No direct online link available for this text."),
+              completed: false,
+              notes: ""
+            };
+          });
           persistState();
           renderAll();
+        } else {
+          throw new Error("AI returned an empty list. Try broadening your keywords.");
         }
       } catch (err) {
-        alert("Could not curate today's reading list. Please check your Gemini API key and internet connection.");
+        alert(`Curation failed: ${err.message}`);
       } finally {
         genBtn.disabled = false;
         reshuffleBtn.disabled = false;
@@ -890,6 +921,14 @@ Return ONLY a valid JSON array of 2 objects, each with keys:
       });
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function renderReadingList() {
       const container = document.getElementById("reading-list-container");
       document.getElementById("read-subjects").value = state.readingPrefs.subjects;
@@ -903,26 +942,47 @@ Return ONLY a valid JSON array of 2 objects, each with keys:
         return;
       }
 
-      container.innerHTML = state.readingList.map((item, idx) => `
-        <div class="bg-white rounded-2xl p-6 border ${item.completed ? 'border-emerald-200 bg-emerald-50/20' : 'border-stone-200/80'} shadow-sm flex flex-col justify-between space-y-4">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Pick #${idx + 1} · ${item.format} · ${item.difficulty}</span>
-              <button data-toggle-read="${item.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${item.completed ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
-                ${item.completed ? '✓ Read' : 'Mark Read'}
-              </button>
+      container.innerHTML = state.readingList.map((item, idx) => {
+        const cleanUrl = sanitizeUrl(item.directUrl);
+        const searchFallbackUrl = `https://www.google.com/search?q=${encodeURIComponent(`"${item.title}" ${item.author}`)}`;
+        const accessBlock = cleanUrl
+          ? `<div class="mt-3.5 flex flex-wrap items-center gap-2">
+               <a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+                 Read Full Text ↗
+               </a>
+               <a href="${escapeHtml(searchFallbackUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-stone-400 hover:text-stone-700 underline">
+                 Search mirror
+               </a>
+             </div>`
+          : `<div class="mt-3.5 bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+               <span class="text-xs text-stone-600">${escapeHtml(item.accessNote || "No direct online link available for this text.")}</span>
+               <a href="${escapeHtml(searchFallbackUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:text-indigo-800 shrink-0">
+                 Search Title ↗
+               </a>
+             </div>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-6 border ${item.completed ? 'border-emerald-200 bg-emerald-50/20' : 'border-stone-200/80'} shadow-sm flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Pick #${idx + 1} · ${escapeHtml(item.format)} · ${escapeHtml(item.difficulty)}</span>
+                <button data-toggle-read="${item.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${item.completed ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
+                  ${item.completed ? '✓ Read' : 'Mark Read'}
+                </button>
+              </div>
+              <h3 class="font-serif-editorial text-xl font-semibold text-stone-900 mt-3">${escapeHtml(item.title)}</h3>
+              <p class="text-xs font-medium text-stone-500 mt-0.5">by ${escapeHtml(item.author)}</p>
+              ${item.whyPicked ? `<p class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 mt-3 leading-relaxed"><strong>Why this pick:</strong> ${escapeHtml(item.whyPicked)}</p>` : ""}
+              <p class="text-sm text-stone-600 mt-3 leading-relaxed">${escapeHtml(item.summary)}</p>
+              ${accessBlock}
             </div>
-            <h3 class="font-serif-editorial text-xl font-semibold text-stone-900 mt-3">${item.title}</h3>
-            <p class="text-xs font-medium text-stone-500 mt-0.5">by ${item.author}</p>
-            ${item.whyPicked ? `<p class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 mt-3 leading-relaxed"><strong>Why this pick:</strong> ${item.whyPicked}</p>` : ""}
-            <p class="text-sm text-stone-600 mt-3 leading-relaxed">${item.summary}</p>
+            <div>
+              <label class="block text-xs font-medium text-stone-400 mb-1">Margin Notes</label>
+              <textarea data-note-id="${item.id}" rows="2" placeholder="Jot key takeaways..." class="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg p-2 focus:outline-none focus:border-indigo-600">${escapeHtml(item.notes || "")}</textarea>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-stone-400 mb-1">Margin Notes</label>
-            <textarea data-note-id="${item.id}" rows="2" placeholder="Jot key takeaways..." class="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg p-2 focus:outline-none focus:border-indigo-600">${item.notes || ""}</textarea>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       container.querySelectorAll("[data-toggle-read]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -974,7 +1034,7 @@ Return ONLY a valid JSON array of 2 objects, each with keys:
         sessionList.innerHTML = state.sessions.slice(0, 15).map(s => `
           <div class="py-3 flex items-center justify-between">
             <div>
-              <p class="font-medium text-stone-900">${s.subject}</p>
+              <p class="font-medium text-stone-900">${escapeHtml(s.subject)}</p>
               <p class="text-xs text-stone-400">${s.date}</p>
             </div>
             <div class="flex items-center gap-3">
