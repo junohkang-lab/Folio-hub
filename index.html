@@ -786,11 +786,12 @@
       return full.length > 260 ? full.slice(0, 257) + "..." : full;
     }
 
-    async function searchOpenAlexWorks(query, preferOpenAccess = true, isReshuffle = false) {
+    async function searchOpenAlexWorks(query, preferOpenAccess = true, isReshuffle = false, formatFilter = "") {
       const sortParam = isReshuffle ? "relevance_score:desc" : "cited_by_count:desc";
       const page = isReshuffle ? Math.floor(Math.random() * 3) + 1 : 1;
       const filterParts = [];
       if (preferOpenAccess) filterParts.push("is_oa:true");
+      if (formatFilter) filterParts.push(formatFilter);
 
       const url = new URL("https://api.openalex.org/works");
       url.searchParams.set("search", query);
@@ -803,6 +804,28 @@
       if (!res.ok) return [];
       const data = await res.json();
       return Array.isArray(data.results) ? data.results : [];
+    }
+
+    async function searchWikimediaEssays(query, isReshuffle = false) {
+      const url = new URL("https://en.wikipedia.org/w/api.php");
+      url.searchParams.set("action", "query");
+      url.searchParams.set("generator", "search");
+      url.searchParams.set("gsrsearch", query);
+      url.searchParams.set("gsrlimit", "6");
+      url.searchParams.set("gsroffset", isReshuffle ? String(Math.floor(Math.random() * 6)) : "0");
+      url.searchParams.set("prop", "extracts|info");
+      url.searchParams.set("exintro", "1");
+      url.searchParams.set("explaintext", "1");
+      url.searchParams.set("exsentences", "3");
+      url.searchParams.set("inprop", "url");
+      url.searchParams.set("format", "json");
+      url.searchParams.set("origin", "*");
+
+      const res = await fetch(url.toString());
+      if (!res.ok) return [];
+      const data = await res.json();
+      const pages = Object.values(data?.query?.pages || {});
+      return pages.sort((a, b) => (a.index || 0) - (b.index || 0));
     }
 
     function extractRealLink(work) {
@@ -839,17 +862,26 @@
     }
 
     async function curateDailyTexts(isReshuffle = false) {
-      const genBtn = document.getElementById("generate-reading-btn");
-      const reshuffleBtn = document.getElementById("reshuffle-reading-btn");
-      const key = apiKeyInput.value.trim();
+      const isEssayMode = prefs.format === "Essays & Longform Articles";
+        const isBookMode = prefs.format === "Book Chapters & Excerpts";
+        const isMixedMode = prefs.format === "Mixed Formats";
 
-      state.readingPrefs = readCurrentPrefsFromUI();
-      const prefs = state.readingPrefs;
+        const formatGuidance = isEssayMode
+          ? "Focus on conceptual overviews, historical background, big-picture synthesis, and narrative-friendly topics suitable for longform reading—avoid narrow lab-experiment jargon."
+          : isBookMode
+          ? "Focus on foundational books, textbooks, monographs, and survey chapters."
+          : "Focus on high-signal scholarly papers, reviews, or foundational studies.";
 
-      if (!key) {
-        alert("Enter your Google Gemini API key in the Curation Specifications box first.");
-        apiKeyInput.focus();
-        return;
+        const prompt = `You are a research curator helping a reader explore "${prefs.subjects}" with the goal: "${prefs.intent}".
+Difficulty level: ${prefs.difficulty}. Preferred format: ${prefs.format}.
+${formatGuidance}
+${isReshuffle ? "The reader clicked Reshuffle—pick two fresh, unexpected sub-angles or interdisciplinary bridges they haven't seen yet." : ""}
+
+Generate 2 distinct search queries (3 to 5 keywords each, no quotes or boolean operators) to retrieve real texts matching this reading goal.
+
+Return ONLY a valid JSON array of 2 objects with keys:
+- "searchQuery": 3-5 concise search keywords
+- "angleExplanation": 1 concise sentence explaining why this angle fulfills "${prefs.intent}"`;
       }
 
       if (isReshuffle && state.readingList.length) {
@@ -901,12 +933,73 @@ Return ONLY a valid JSON array of 2 objects with keys:
         for (let i = 0; i < Math.min(2, angles.length); i++) {
           const angle = angles[i];
           const q = angle.searchQuery || prefs.subjects;
+          const useLongformArticle = isEssayMode || (isMixedMode && i === 0);
 
-          // First prefer open-access works with direct full text; fall back to all indexed works
-          let candidates = await searchOpenAlexWorks(q, true, isReshuffle);
-          if (!candidates.length) {
-            candidates = await searchOpenAlexWorks(q, false, isReshuffle);
+          if (useLongformArticle) {
+            const pages = await searchWikimediaEssays(q, isReshuffle);
+            const chosenPage = pages.find(p => p.title && !rejectedSet.has(p.title.toLowerCase()) && !pickedTitles.has(p.title.toLowerCase()));
+            if (chosenPage) {
+              pickedTitles.add(chosenPage.title.toLowerCase());
+              verifiedPicks.push({
+                id: `wiki-${Date.now()}-${i}`,
+                title: chosenPage.title,
+                author: "Wikipedia / Encyclopedic Longform",
+                venue: "Wikimedia Reference",
+                format: "Longform Overview",
+                difficulty: prefs.difficulty,
+                whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+                summary: chosenPage.extract || "Open the verified link below to read the full longform overview and bibliography.",
+                directUrl: chosenPage.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(chosenPage.title.replace(/ /g, "_"))}`,
+                isOpenAccess: true,
+                accessNote: "Verified open-access longform article",
+                completed: false,
+                notes: ""
+              });
+              continue;
+            }
           }
+
+          const oaFormatFilter = isBookMode ? "type:book-chapter|book" : "type:article|review";
+          let candidates = await searchOpenAlexWorks(q, true, isReshuffle, oaFormatFilter);
+          if (!candidates.length) {
+            candidates = await searchOpenAlexWorks(q, false, isReshuffle, oaFormatFilter);
+          }
+
+          const chosen = candidates.find(w => {
+            const title = (w.title || "").trim();
+            if (!title) return false;
+            const lower = title.toLowerCase();
+            return !rejectedSet.has(lower) && !pickedTitles.has(lower);
+          });
+
+          if (chosen) {
+            pickedTitles.add(chosen.title.trim().toLowerCase());
+            const authors = (chosen.authorships || [])
+              .slice(0, 3)
+              .map(a => a?.author?.display_name)
+              .filter(Boolean)
+              .join(", ") || "Unknown Author";
+            const venue = chosen?.primary_location?.source?.display_name || (chosen.publication_year ? `Published ${chosen.publication_year}` : "");
+            const linkInfo = extractRealLink(chosen);
+            const abstractSnippet = reconstructAbstract(chosen.abstract_inverted_index);
+
+            verifiedPicks.push({
+              id: `oa-${Date.now()}-${i}`,
+              title: chosen.title.trim(),
+              author: authors + ((chosen.authorships || []).length > 3 ? " et al." : ""),
+              venue: venue ? `${venue}${chosen.publication_year ? ` (${chosen.publication_year})` : ""}` : "",
+              format: chosen.type ? chosen.type.replace(/-/g, " ") : prefs.format,
+              difficulty: prefs.difficulty,
+              whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+              summary: abstractSnippet || "Abstract not indexed in open metadata—click the verified link below to view the full record and text.",
+              directUrl: linkInfo.url,
+              isOpenAccess: linkInfo.isOpenAccess,
+              accessNote: linkInfo.note,
+              completed: false,
+              notes: ""
+            });
+          }
+        }
 
           const chosen = candidates.find(w => {
             const title = (w.title || "").trim();
