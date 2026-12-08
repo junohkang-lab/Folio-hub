@@ -834,8 +834,8 @@ Return ONLY a valid JSON array of 2 objects (no markdown fences), each with keys
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }],
             generationConfig: {
+              responseMimeType: "application/json",
               temperature: isReshuffle ? 0.95 : 0.75
             }
           })
