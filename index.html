@@ -272,7 +272,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200">
         <div>
           <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Daily Curated Reading</h1>
-          <p class="text-xs text-stone-500 mt-0.5">2 curated pieces every day—discovered from your keywords and reading intent.</p>
+          <p class="text-xs text-stone-500 mt-0.5">2 verified texts every day—angled by AI, grounded in live scholarly &amp; open-access indexes.</p>
         </div>
         <div class="flex items-center gap-2.5">
           <button id="reshuffle-reading-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs sm:text-sm font-semibold shadow-sm transition" title="Reject current picks and draw 2 different texts">
@@ -288,7 +288,7 @@
       <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-5">
         <div class="flex items-center justify-between">
           <h2 class="font-semibold text-stone-900">Curation Specifications</h2>
-          <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">2 pieces / day</span>
+          <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">2 verified pieces / day</span>
         </div>
 
         <!-- Row 1: Keywords + Reading Intent -->
@@ -297,7 +297,7 @@
             <label for="read-subjects" class="block text-xs font-semibold text-stone-700 mb-1">Preferred Subjects (Keywords)</label>
             <input id="read-subjects" type="text" placeholder="e.g., cognitive bias, urban design, game theory, Stoicism" value="Philosophy, Mathematics, Systems Thinking" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
             <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
-              Enter a few loose keywords or a vague hint about areas you'd like to explore—AI uses them to uncover texts you wouldn't have known to look for.
+              Enter a few loose keywords or a vague hint about areas you'd like to explore—AI translates them into angles and verifies real texts with live URLs.
             </p>
           </div>
 
@@ -342,7 +342,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100">
-          <p class="text-xs text-stone-500">Gemini API Key (stored locally in your browser for live AI discovery):
+          <p class="text-xs text-stone-500">Gemini API Key (stored locally in your browser):
             <input id="gemini-api-key" type="password" placeholder="AQ... or AIzaSy..." class="ml-2 text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-44 focus:outline-none focus:border-indigo-600" />
           </p>
           <button id="save-read-prefs-btn" class="text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 px-3 py-1.5 rounded-lg">Save Preferences</button>
@@ -430,16 +430,15 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     // Your Firebase Configuration (Project: folio-b18a0)
-   // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCW02PWB9gZjB5hWbLNRLzVp2jl6sO7GPs",
-  authDomain: "folio-b18a0.firebaseapp.com",
-  projectId: "folio-b18a0",
-  storageBucket: "folio-b18a0.firebasestorage.app",
-  messagingSenderId: "709715457380",
-  appId: "1:709715457380:web:265b5d8be5a5b41245f671",
-  measurementId: "G-EWJEXS1YBD"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW02PWB9gZjB5hWbLNRLzVp2jl6sO7GPs",
+      authDomain: "folio-b18a0.firebaseapp.com",
+      projectId: "folio-b18a0",
+      storageBucket: "folio-b18a0.firebasestorage.app",
+      messagingSenderId: "709715457380",
+      appId: "1:709715457380:web:265b5d8be5a5b41245f671",
+      measurementId: "G-EWJEXS1YBD"
+    };
 
     let auth = null;
     let db = null;
@@ -456,7 +455,7 @@ const firebaseConfig = {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
-    const STORAGE_KEY = "folio_hub_state_v4";
+    const STORAGE_KEY = "folio_hub_state_v5";
     const defaultState = {
       dailyGoal: 120,
       sessions: [],
@@ -473,26 +472,30 @@ const firebaseConfig = {
         {
           id: "sample-1",
           title: "The Use of Knowledge in Society",
-          author: "F.A. Hayek",
-          format: "Essay",
+          author: "F. A. Hayek",
+          venue: "American Economic Review (1945)",
+          format: "Essay / Paper",
           difficulty: "Intermediate",
           whyPicked: "Builds a clear mental model of how decentralized systems coordinate information without central control.",
           summary: "Explores how dispersed local knowledge is communicated across society through price signals rather than a single planner.",
           directUrl: "https://www.econlib.org/library/Essays/hykKnw.html",
-          accessNote: "",
+          isOpenAccess: true,
+          accessNote: "Open-access full text",
           completed: false,
           notes: ""
         },
         {
           id: "sample-2",
-          title: "Thinking in Systems (Chapter 1: The Basics)",
+          title: "Thinking in Systems: A Primer",
           author: "Donella H. Meadows",
-          format: "Book Chapter",
+          venue: "Chelsea Green Publishing",
+          format: "Book",
           difficulty: "Introductory",
           whyPicked: "Provides the foundational vocabulary of stocks, flows, and feedback loops for studying complex systems.",
           summary: "Introduces how simple feedback mechanisms govern behavior across ecology, economics, and everyday habits.",
-          directUrl: "",
-          accessNote: "No direct free full-text link available (copyrighted print/ebook edition).",
+          directUrl: "https://doi.org/10.5822/978-1-61091-432-1",
+          isOpenAccess: false,
+          accessNote: "Publisher DOI landing page (subscription/purchase may be required)",
           completed: false,
           notes: ""
         }
@@ -749,7 +752,7 @@ const firebaseConfig = {
       return streak;
     }
 
-    // ==================== DAILY CURATED READING LIST ====================
+    // ==================== VERIFIED CURATION ENGINE (GEMINI + OPENALEX) ====================
     const apiKeyInput = document.getElementById("gemini-api-key");
     apiKeyInput.value = localStorage.getItem("folio_gemini_api_key") || "";
 
@@ -771,13 +774,68 @@ const firebaseConfig = {
       alert("Daily reading preferences saved.");
     });
 
-    function sanitizeUrl(url) {
-      if (!url || typeof url !== "string") return "";
-      const trimmed = url.trim();
-      if (!/^https?:\/\//i.test(trimmed)) return "";
-      // Reject Vertex AI grounding redirect URLs if returned instead of destination URLs
-      if (trimmed.includes("vertexaisearch.cloud.google.com/grounding-api-redirect")) return "";
-      return trimmed;
+    function reconstructAbstract(invertedIndex) {
+      if (!invertedIndex || typeof invertedIndex !== "object") return "";
+      const words = [];
+      for (const [word, positions] of Object.entries(invertedIndex)) {
+        if (Array.isArray(positions)) {
+          for (const pos of positions) words[pos] = word;
+        }
+      }
+      const full = words.filter(Boolean).join(" ").trim();
+      return full.length > 260 ? full.slice(0, 257) + "..." : full;
+    }
+
+    async function searchOpenAlexWorks(query, preferOpenAccess = true, isReshuffle = false) {
+      const sortParam = isReshuffle ? "relevance_score:desc" : "cited_by_count:desc";
+      const page = isReshuffle ? Math.floor(Math.random() * 3) + 1 : 1;
+      const filterParts = [];
+      if (preferOpenAccess) filterParts.push("is_oa:true");
+
+      const url = new URL("https://api.openalex.org/works");
+      url.searchParams.set("search", query);
+      if (filterParts.length) url.searchParams.set("filter", filterParts.join(","));
+      url.searchParams.set("sort", sortParam);
+      url.searchParams.set("per-page", "8");
+      url.searchParams.set("page", String(page));
+
+      const res = await fetch(url.toString());
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data.results) ? data.results : [];
+    }
+
+    function extractRealLink(work) {
+      const oaUrl = work?.open_access?.oa_url;
+      const bestPdf = work?.best_oa_location?.pdf_url;
+      const bestLanding = work?.best_oa_location?.landing_page_url;
+      const primaryLanding = work?.primary_location?.landing_page_url;
+      const doiUrl = work?.doi;
+
+      if (bestPdf && /^https?:\/\//i.test(bestPdf)) {
+        return { url: bestPdf, isOpenAccess: true, note: "Verified open-access PDF" };
+      }
+      if (oaUrl && /^https?:\/\//i.test(oaUrl)) {
+        return { url: oaUrl, isOpenAccess: true, note: "Verified open-access full text" };
+      }
+      if (bestLanding && /^https?:\/\//i.test(bestLanding)) {
+        return { url: bestLanding, isOpenAccess: true, note: "Verified open-access landing page" };
+      }
+      if (primaryLanding && /^https?:\/\//i.test(primaryLanding)) {
+        return {
+          url: primaryLanding,
+          isOpenAccess: Boolean(work?.open_access?.is_oa),
+          note: work?.open_access?.is_oa ? "Verified publisher page (open access)" : "Verified publisher page (may require institutional/paid access)"
+        };
+      }
+      if (doiUrl && /^https?:\/\//i.test(doiUrl)) {
+        return {
+          url: doiUrl,
+          isOpenAccess: Boolean(work?.open_access?.is_oa),
+          note: "Verified DOI link (publisher access rules apply)"
+        };
+      }
+      return { url: "", isOpenAccess: false, note: "No direct URL indexed in OpenAlex for this record." };
     }
 
     async function curateDailyTexts(isReshuffle = false) {
@@ -796,7 +854,7 @@ const firebaseConfig = {
 
       if (isReshuffle && state.readingList.length) {
         const currentTitles = state.readingList.map(r => r.title);
-        state.rejectedTitles = [...new Set([...(state.rejectedTitles || []), ...currentTitles])].slice(-30);
+        state.rejectedTitles = [...new Set([...(state.rejectedTitles || []), ...currentTitles])].slice(-40);
       }
 
       genBtn.disabled = true;
@@ -804,27 +862,16 @@ const firebaseConfig = {
       genBtn.textContent = isReshuffle ? "Reshuffling..." : "Discovering...";
 
       try {
-        const avoidClause = (state.rejectedTitles && state.rejectedTitles.length)
-          ? `\n- DO NOT recommend any of these previously seen or rejected titles: ${state.rejectedTitles.join("; ")}`
-          : "";
+        // Step 1: Ask Gemini to generate 2 distinct, angle-specific search queries + editorial framing (no guessed URLs)
+        const prompt = `You are a research curator helping a reader explore "${prefs.subjects}" with the goal: "${prefs.intent}".
+Difficulty level: ${prefs.difficulty}. Preferred format: ${prefs.format}.
+${isReshuffle ? "The reader clicked Reshuffle—pick two fresh, unexpected sub-angles or interdisciplinary bridges they haven't seen yet." : ""}
 
-       const prompt = `You are an intellectual curator helping a curious reader discover valuable, real texts they did not already know existed.
-Based on their loose keyword hints and reading goal, select exactly 2 specific, real, verifiable pieces of text to read today:
-- Loose Keyword Hints: ${prefs.subjects}
-- Reading Goal ("Reading to:"): ${prefs.intent}
-- Target Difficulty: ${prefs.difficulty}
-- Preferred Format: ${prefs.format}${avoidClause}
+Generate 2 distinct, high-precision scholarly/literature search queries (3 to 6 keywords each, no quotes or boolean operators) that will uncover real, existing articles, reviews, or foundational papers matching this reading goal.
 
-Important: Do NOT guess or fabricate specific article URLs. Only recommend real, published essays, papers, or book chapters with accurate titles, authors, and publication/journal names.
-
-Return ONLY a valid JSON array of 2 objects, each with keys:
-- "title": exact published title of the piece
-- "author": author's full name
-- "venue": publication, journal, book, or repository name (e.g., "Nature Energy", "Aeon", "arXiv", "Stanford Encyclopedia of Philosophy")
-- "format": short format label (e.g., "Essay", "Paper", "Book Chapter")
-- "difficulty": difficulty level
-- "whyPicked": 1 concise sentence explaining why this specific piece fits their goal ("${prefs.intent}")
-- "summary": 2 concise sentences summarizing its core argument or insight`;
+Return ONLY a valid JSON array of 2 objects with keys:
+- "searchQuery": 3-6 concise search keywords for querying an academic/literature index
+- "angleExplanation": 1 concise sentence explaining why this angle fulfills "${prefs.intent}"`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
@@ -833,7 +880,7 @@ Return ONLY a valid JSON array of 2 objects, each with keys:
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
               responseMimeType: "application/json",
-              temperature: isReshuffle ? 0.95 : 0.75
+              temperature: isReshuffle ? 0.95 : 0.7
             }
           })
         });
@@ -843,32 +890,66 @@ Return ONLY a valid JSON array of 2 objects, each with keys:
           throw new Error(data?.error?.message || `HTTP ${res.status} error from Gemini API`);
         }
 
-        const parts = data?.candidates?.[0]?.content?.parts || [];
-        const rawText = parts.map(p => p.text || "").join("").trim();
-        const cleanedJson = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-        const items = JSON.parse(cleanedJson);
+        const rawText = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+        const angles = JSON.parse(rawText);
 
-        if (Array.isArray(items) && items.length) {
-          state.readingList = items.slice(0, 2).map((item, i) => {
-            const validUrl = sanitizeUrl(item.directUrl);
-            return {
-              id: `ai-${Date.now()}-${i}`,
-              title: item.title || "Untitled",
-              author: item.author || "Unknown",
-              format: item.format || prefs.format,
-              difficulty: item.difficulty || prefs.difficulty,
-              whyPicked: item.whyPicked || "",
-              summary: item.summary || "",
-              directUrl: validUrl,
-              accessNote: validUrl ? "" : (item.accessNote || "No direct online link available for this text."),
+        // Step 2: Query OpenAlex live database for real, existing works with verified URLs
+        const rejectedSet = new Set((state.rejectedTitles || []).map(t => t.toLowerCase()));
+        const pickedTitles = new Set();
+        const verifiedPicks = [];
+
+        for (let i = 0; i < Math.min(2, angles.length); i++) {
+          const angle = angles[i];
+          const q = angle.searchQuery || prefs.subjects;
+
+          // First prefer open-access works with direct full text; fall back to all indexed works
+          let candidates = await searchOpenAlexWorks(q, true, isReshuffle);
+          if (!candidates.length) {
+            candidates = await searchOpenAlexWorks(q, false, isReshuffle);
+          }
+
+          const chosen = candidates.find(w => {
+            const title = (w.title || "").trim();
+            if (!title) return false;
+            const lower = title.toLowerCase();
+            return !rejectedSet.has(lower) && !pickedTitles.has(lower);
+          });
+
+          if (chosen) {
+            pickedTitles.add(chosen.title.trim().toLowerCase());
+            const authors = (chosen.authorships || [])
+              .slice(0, 3)
+              .map(a => a?.author?.display_name)
+              .filter(Boolean)
+              .join(", ") || "Unknown Author";
+            const venue = chosen?.primary_location?.source?.display_name || (chosen.publication_year ? `Published ${chosen.publication_year}` : "");
+            const linkInfo = extractRealLink(chosen);
+            const abstractSnippet = reconstructAbstract(chosen.abstract_inverted_index);
+
+            verifiedPicks.push({
+              id: `oa-${Date.now()}-${i}`,
+              title: chosen.title.trim(),
+              author: authors + ((chosen.authorships || []).length > 3 ? " et al." : ""),
+              venue: venue ? `${venue}${chosen.publication_year ? ` (${chosen.publication_year})` : ""}` : "",
+              format: chosen.type ? chosen.type.replace(/-/g, " ") : prefs.format,
+              difficulty: prefs.difficulty,
+              whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+              summary: abstractSnippet || "Abstract not indexed in open metadata—click the verified link below to view the full record and text.",
+              directUrl: linkInfo.url,
+              isOpenAccess: linkInfo.isOpenAccess,
+              accessNote: linkInfo.note,
               completed: false,
               notes: ""
-            };
-          });
+            });
+          }
+        }
+
+        if (verifiedPicks.length) {
+          state.readingList = verifiedPicks;
           persistState();
           renderAll();
         } else {
-          throw new Error("AI returned an empty list. Try broadening your keywords.");
+          throw new Error("No matching indexed works found for those keywords. Try slightly broader subject terms.");
         }
       } catch (err) {
         alert(`Curation failed: ${err.message}`);
@@ -905,8 +986,8 @@ Return ONLY a valid JSON array of 2 objects, each with keys:
               <span>${k}</span>
               <span>${words}w</span>
             </div>
-            <p class="font-medium text-sm text-stone-900 truncate mt-0.5">${e.title || "Untitled Reflection"}</p>
-            <p class="text-xs text-stone-500 truncate mt-0.5">${e.content || ""}</p>
+            <p class="font-medium text-sm text-stone-900 truncate mt-0.5">${escapeHtml(e.title || "Untitled Reflection")}</p>
+            <p class="text-xs text-stone-500 truncate mt-0.5">${escapeHtml(e.content || "")}</p>
           </button>
         `;
       }).join("");
@@ -941,36 +1022,43 @@ Return ONLY a valid JSON array of 2 objects, each with keys:
       }
 
       container.innerHTML = state.readingList.map((item, idx) => {
-        const query = `"${item.title}" ${item.author}`;
-        const webSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-        const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(query)}`;
-        const accessBlock = `
-          <div class="mt-3.5 bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs text-stone-600">
-              ${item.venue ? `Published in <strong>${escapeHtml(item.venue)}</strong> · ` : ""}Direct URLs disabled on Free tier to prevent broken links
-            </span>
-            <div class="flex items-center gap-2 shrink-0">
-              <a href="${escapeHtml(webSearchUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
-                Find Text ↗
-              </a>
-              <a href="${escapeHtml(scholarUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-white border border-stone-200 hover:bg-stone-100 text-stone-700 text-xs font-medium transition">
-                Scholar ↗
-              </a>
-            </div>
-          </div>`;
+        const hasUrl = item.directUrl && /^https?:\/\//i.test(item.directUrl);
+        const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(`"${item.title}" ${item.author}`)}`;
+
+        const accessBlock = hasUrl
+          ? `<div class="mt-3.5 bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+               <div class="text-xs text-stone-600">
+                 <span class="inline-block w-1.5 h-1.5 rounded-full ${item.isOpenAccess ? 'bg-emerald-500' : 'bg-amber-500'} mr-1.5"></span>
+                 ${escapeHtml(item.accessNote || "Verified source link")}
+               </div>
+               <div class="flex items-center gap-2 shrink-0">
+                 <a href="${escapeHtml(item.directUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+                   ${item.isOpenAccess ? "Read Full Text ↗" : "Open Source / DOI ↗"}
+                 </a>
+                 <a href="${escapeHtml(scholarUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-stone-500 hover:text-stone-800 underline">
+                   Scholar
+                 </a>
+               </div>
+             </div>`
+          : `<div class="mt-3.5 bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+               <span class="text-xs text-stone-600">${escapeHtml(item.accessNote || "No direct URL available for this record.")}</span>
+               <a href="${escapeHtml(scholarUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold shrink-0">
+                 Find on Scholar ↗
+               </a>
+             </div>`;
 
         return `
           <div class="bg-white rounded-2xl p-6 border ${item.completed ? 'border-emerald-200 bg-emerald-50/20' : 'border-stone-200/80'} shadow-sm flex flex-col justify-between space-y-4">
             <div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Pick #${idx + 1} · ${escapeHtml(item.format)} · ${escapeHtml(item.difficulty)}</span>
+                <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700 capitalize">Pick #${idx + 1} · ${escapeHtml(item.format)}</span>
                 <button data-toggle-read="${item.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${item.completed ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
                   ${item.completed ? '✓ Read' : 'Mark Read'}
                 </button>
               </div>
-              <h3 class="font-serif-editorial text-xl font-semibold text-stone-900 mt-3">${escapeHtml(item.title)}</h3>
-              <p class="text-xs font-medium text-stone-500 mt-0.5">by ${escapeHtml(item.author)}</p>
-              ${item.whyPicked ? `<p class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 mt-3 leading-relaxed"><strong>Why this pick:</strong> ${escapeHtml(item.whyPicked)}</p>` : ""}
+              <h3 class="font-serif-editorial text-xl font-semibold text-stone-900 mt-3 leading-snug">${escapeHtml(item.title)}</h3>
+              <p class="text-xs font-medium text-stone-500 mt-1">by ${escapeHtml(item.author)}${item.venue ? ` · <span class="text-stone-700">${escapeHtml(item.venue)}</span>` : ""}</p>
+              ${item.whyPicked ? `<p class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 mt-3 leading-relaxed"><strong>Why this angle:</strong> ${escapeHtml(item.whyPicked)}</p>` : ""}
               <p class="text-sm text-stone-600 mt-3 leading-relaxed">${escapeHtml(item.summary)}</p>
               ${accessBlock}
             </div>
