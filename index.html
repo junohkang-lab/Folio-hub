@@ -17,7 +17,6 @@
     .font-serif-editorial {
       font-family: 'Newsreader', Georgia, serif;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #D6D3D1; border-radius: 9999px; }
@@ -109,16 +108,16 @@
         <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">Weekly Reading</span>
-              <button data-goto="reading" class="text-xs text-stone-400 hover:text-stone-800 font-medium">List →</button>
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">Daily Reading</span>
+              <button data-goto="reading" class="text-xs text-stone-400 hover:text-stone-800 font-medium">2 Picks →</button>
             </div>
             <div class="mt-4 flex items-baseline gap-2">
               <span id="ov-read-done" class="text-3xl font-bold text-stone-900">0</span>
-              <span class="text-sm text-stone-500">/ <span id="ov-read-total">0</span> completed</span>
+              <span class="text-sm text-stone-500">/ <span id="ov-read-total">2</span> read today</span>
             </div>
-            <p id="ov-read-schedule" class="text-xs text-stone-500 mt-3">Schedule: Sundays at 09:00</p>
+            <p id="ov-read-schedule" class="text-xs text-stone-500 mt-3">Daily delivery: 09:00</p>
           </div>
-          <p id="ov-read-next" class="text-xs text-stone-600 mt-4 truncate">Configure your subjects &amp; difficulty in Reading.</p>
+          <p id="ov-read-next" class="text-xs text-stone-600 mt-4 truncate">Enter a few keywords in Reading for today's 2 texts.</p>
         </div>
       </div>
 
@@ -268,28 +267,59 @@
       </div>
     </section>
 
-    <!-- ==================== 4. WEEKLY READING LIST TAB ==================== -->
+    <!-- ==================== 4. DAILY READING LIST TAB ==================== -->
     <section id="view-reading" class="view-section hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200">
         <div>
-          <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Weekly Curated Reading List</h1>
-          <p class="text-xs text-stone-500 mt-0.5">Specify your subjects, difficulty, and format—then generate or add your weekly selections.</p>
+          <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Daily Curated Reading</h1>
+          <p class="text-xs text-stone-500 mt-0.5">2 curated pieces every day—discovered from your keywords and reading intent.</p>
         </div>
-        <button id="generate-reading-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-          ✦ Generate Weekly Selection
-        </button>
+        <div class="flex items-center gap-2.5">
+          <button id="reshuffle-reading-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs sm:text-sm font-semibold shadow-sm transition" title="Reject current picks and draw 2 different texts">
+            ↻ Reshuffle Picks
+          </button>
+          <button id="generate-reading-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            ✦ Curate Today's 2 Texts
+          </button>
+        </div>
       </div>
 
       <!-- Preferences Panel -->
-      <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm">
-        <h2 class="font-semibold text-stone-900 mb-4">Curation Specifications</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-stone-900">Curation Specifications</h2>
+          <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">2 pieces / day</span>
+        </div>
+
+        <!-- Row 1: Keywords + Reading Intent -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div>
-            <label class="block text-xs font-medium text-stone-600 mb-1">Preferred Subjects</label>
-            <input id="read-subjects" type="text" placeholder="e.g., Economics, Philosophy, AI" value="Philosophy, Mathematics, Systems Thinking" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+            <label for="read-subjects" class="block text-xs font-semibold text-stone-700 mb-1">Preferred Subjects (Keywords)</label>
+            <input id="read-subjects" type="text" placeholder="e.g., cognitive bias, urban design, game theory, Stoicism" value="Philosophy, Mathematics, Systems Thinking" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+            <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+              Enter a few loose keywords or a vague hint about areas you'd like to explore—AI uses them to uncover texts you wouldn't have known to look for.
+            </p>
           </div>
+
           <div>
-            <label class="block text-xs font-medium text-stone-600 mb-1">Text Difficulty</label>
+            <label for="read-intent" class="block text-xs font-semibold text-stone-700 mb-1">Reading to:</label>
+            <select id="read-intent" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+              <option value="Gain a general understanding of the subject" selected>Gain a general understanding of the subject</option>
+              <option value="Find interesting / novel aspects of the subject">Find interesting / novel aspects of the subject</option>
+              <option value="Build knowledge on specific areas / concepts of the subject">Build knowledge on specific areas / concepts of the subject</option>
+              <option value="Discover unexpected connections to other fields">Discover unexpected connections to other fields</option>
+              <option value="Challenge my assumptions with counter-arguments">Challenge my assumptions with counter-arguments</option>
+            </select>
+            <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+              Guides how the curator selects texts—whether broad foundational maps, surprising angles, or deep conceptual building blocks.
+            </p>
+          </div>
+        </div>
+
+        <!-- Row 2: Difficulty, Format, Daily Delivery -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+          <div>
+            <label for="read-difficulty" class="block text-xs font-medium text-stone-600 mb-1">Text Difficulty</label>
             <select id="read-difficulty" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
               <option value="Introductory / Accessible">Introductory / Accessible</option>
               <option value="Intermediate / Undergraduate" selected>Intermediate / Undergraduate</option>
@@ -297,7 +327,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-stone-600 mb-1">Preferred Format</label>
+            <label for="read-format" class="block text-xs font-medium text-stone-600 mb-1">Preferred Format</label>
             <select id="read-format" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
               <option value="Essays & Longform Articles" selected>Essays &amp; Longform Articles</option>
               <option value="Academic Papers">Academic Papers</option>
@@ -306,28 +336,20 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-stone-600 mb-1">Weekly Delivery Time</label>
-            <div class="flex gap-2">
-              <select id="read-day" class="w-1/2 text-sm bg-stone-50 border border-stone-200 rounded-lg px-2 py-2 focus:outline-none focus:border-indigo-600">
-                <option value="Sunday" selected>Sunday</option>
-                <option value="Monday">Monday</option>
-                <option value="Wednesday">Wednesday</option>
-                <option value="Friday">Friday</option>
-                <option value="Saturday">Saturday</option>
-              </select>
-              <input id="read-time" type="time" value="09:00" class="w-1/2 text-sm bg-stone-50 border border-stone-200 rounded-lg px-2 py-2 focus:outline-none focus:border-indigo-600" />
-            </div>
+            <label for="read-time" class="block text-xs font-medium text-stone-600 mb-1">Daily Delivery Time</label>
+            <input id="read-time" type="time" value="09:00" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
           </div>
         </div>
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100">
-          <p class="text-xs text-stone-500">Optional Gemini API Key (saved only in your browser for live AI picks):
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100">
+          <p class="text-xs text-stone-500">Gemini API Key (stored locally in your browser for live AI discovery):
             <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="ml-2 text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-44 focus:outline-none focus:border-indigo-600" />
           </p>
           <button id="save-read-prefs-btn" class="text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 px-3 py-1.5 rounded-lg">Save Preferences</button>
         </div>
       </div>
 
-      <!-- Reading Items List -->
+      <!-- Reading Items List (2 Daily Pieces) -->
       <div id="reading-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
@@ -343,6 +365,7 @@
 
       <div id="auth-status-box" class="bg-stone-50 p-3.5 rounded-xl border border-stone-200/80 text-xs space-y-1">
         <p class="font-semibold text-stone-800" id="auth-user-email">Not signed in (Saving locally to this browser)</p>
+        <p class="text-stone-500" id="auth-firebase-status">Cloud backup: Folio</p>
       </div>
 
       <!-- Sign In Controls -->
@@ -368,7 +391,7 @@
         <p id="auth-error-msg" class="text-xs text-red-600 hidden"></p>
       </div>
 
-      <!-- Sign Out Button (Visible when signed in) -->
+      <!-- Sign Out Button -->
       <div id="auth-signout-box" class="hidden">
         <button id="signout-btn" class="w-full py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">Sign Out</button>
       </div>
@@ -407,17 +430,16 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     // Your Firebase Configuration (Project: folio-b18a0)
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCW02PWB9gZjB5hWbLNRLzVp2jl6sO7GPs",
-  authDomain: "folio-b18a0.firebaseapp.com",
-  projectId: "folio-b18a0",
-  storageBucket: "folio-b18a0.firebasestorage.app",
-  messagingSenderId: "709715457380",
-  appId: "1:709715457380:web:265b5d8be5a5b41245f671",
-  measurementId: "G-EWJEXS1YBD"
-};
-    // Initialize Firebase safely
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW02PWB9gZjB5hWbLNRLzVp2jl6s07GPs",
+      authDomain: "folio-b18a0.firebaseapp.com",
+      projectId: "folio-b18a0",
+      storageBucket: "folio-b18a0.firebasestorage.app",
+      messagingSenderId: "709715457380",
+      appId: "1:709715457380:web:265b5d8be5a5b41245f671",
+      measurementId: "G-EWJEXS1YBD"
+    };
+
     let auth = null;
     let db = null;
     try {
@@ -428,25 +450,24 @@ const firebaseConfig = {
       console.warn("Firebase running in fallback mode:", err);
     }
 
-    // Helper: Local YYYY-MM-DD
     const todayStr = () => {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
-    // Default State
-    const STORAGE_KEY = "folio_hub_state_v2";
+    const STORAGE_KEY = "folio_hub_state_v3";
     const defaultState = {
       dailyGoal: 120,
-      sessions: [], // { id, date, subject, mins, timestamp }
-      diary: {},    // { "YYYY-MM-DD": { title, content, updatedAt } }
+      sessions: [],
+      diary: {},
       readingPrefs: {
         subjects: "Philosophy, Mathematics, Systems Thinking",
+        intent: "Gain a general understanding of the subject",
         difficulty: "Intermediate / Undergraduate",
         format: "Essays & Longform Articles",
-        day: "Sunday",
         time: "09:00"
       },
+      rejectedTitles: [],
       readingList: [
         {
           id: "sample-1",
@@ -454,7 +475,8 @@ const firebaseConfig = {
           author: "F.A. Hayek",
           format: "Essay",
           difficulty: "Intermediate",
-          summary: "Explores how decentralized information is coordinated across society without central planning.",
+          whyPicked: "Builds a clear mental model of how decentralized systems coordinate information without central control.",
+          summary: "Explores how dispersed local knowledge is communicated across society through price signals rather than a single planner.",
           completed: false,
           notes: ""
         },
@@ -464,7 +486,8 @@ const firebaseConfig = {
           author: "Donella H. Meadows",
           format: "Book Chapter",
           difficulty: "Introductory",
-          summary: "Introduces stocks, flows, and feedback loops as the foundational grammar of complex systems.",
+          whyPicked: "Provides the foundational vocabulary of stocks, flows, and feedback loops for studying complex systems.",
+          summary: "Introduces how simple feedback mechanisms govern behavior across ecology, economics, and everyday habits.",
           completed: false,
           notes: ""
         }
@@ -479,7 +502,12 @@ const firebaseConfig = {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
-        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          readingPrefs: { ...defaultState.readingPrefs, ...(parsed.readingPrefs || {}) }
+        };
       } catch {
         return structuredClone(defaultState);
       }
@@ -708,7 +736,6 @@ const firebaseConfig = {
           streak++;
           d.setDate(d.getDate() - 1);
         } else if (key === todayStr()) {
-          // Today isn't over yet; check yesterday
           d.setDate(d.getDate() - 1);
         } else {
           break;
@@ -717,66 +744,95 @@ const firebaseConfig = {
       return streak;
     }
 
-    // ==================== WEEKLY READING LIST ====================
+    // ==================== DAILY CURATED READING LIST ====================
     const apiKeyInput = document.getElementById("gemini-api-key");
     apiKeyInput.value = localStorage.getItem("folio_gemini_api_key") || "";
 
-    document.getElementById("save-read-prefs-btn").addEventListener("click", () => {
-      state.readingPrefs = {
-        subjects: document.getElementById("read-subjects").value,
+    function readCurrentPrefsFromUI() {
+      return {
+        subjects: document.getElementById("read-subjects").value.trim() || "General Humanities & Sciences",
+        intent: document.getElementById("read-intent").value,
         difficulty: document.getElementById("read-difficulty").value,
         format: document.getElementById("read-format").value,
-        day: document.getElementById("read-day").value,
-        time: document.getElementById("read-time").value
+        time: document.getElementById("read-time").value || "09:00"
       };
+    }
+
+    document.getElementById("save-read-prefs-btn").addEventListener("click", () => {
+      state.readingPrefs = readCurrentPrefsFromUI();
       localStorage.setItem("folio_gemini_api_key", apiKeyInput.value.trim());
       persistState();
       renderAll();
-      alert("Reading preferences saved.");
+      alert("Daily reading preferences saved.");
     });
 
-    document.getElementById("generate-reading-btn").addEventListener("click", async () => {
-      const btn = document.getElementById("generate-reading-btn");
+    async function curateDailyTexts(isReshuffle = false) {
+      const genBtn = document.getElementById("generate-reading-btn");
+      const reshuffleBtn = document.getElementById("reshuffle-reading-btn");
       const key = apiKeyInput.value.trim();
-      const prefs = {
-        subjects: document.getElementById("read-subjects").value,
-        difficulty: document.getElementById("read-difficulty").value,
-        format: document.getElementById("read-format").value
-      };
+
+      state.readingPrefs = readCurrentPrefsFromUI();
+      const prefs = state.readingPrefs;
 
       if (!key) {
-        alert("Enter your free Google AI Studio Gemini API key in the Curation Specifications box first to generate live AI reading picks.");
+        alert("Enter your free Google AI Studio Gemini API key in the Curation Specifications box first so AI can discover texts for you.");
         apiKeyInput.focus();
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = "Curating...";
+      if (isReshuffle && state.readingList.length) {
+        const currentTitles = state.readingList.map(r => r.title);
+        state.rejectedTitles = [...new Set([...(state.rejectedTitles || []), ...currentTitles])].slice(-30);
+      }
+
+      genBtn.disabled = true;
+      reshuffleBtn.disabled = true;
+      genBtn.textContent = isReshuffle ? "Reshuffling..." : "Discovering...";
+
       try {
-        const prompt = `Curate 4 specific, real reading recommendations tailored to these preferences:
-- Subjects: ${prefs.subjects}
-- Difficulty: ${prefs.difficulty}
-- Format: ${prefs.format}
-Return ONLY valid JSON array of objects with keys: "title", "author", "format", "difficulty", "summary" (2 concise sentences).`;
+        const avoidClause = (state.rejectedTitles && state.rejectedTitles.length)
+          ? `\n- DO NOT recommend any of these previously seen or rejected titles: ${state.rejectedTitles.join("; ")}`
+          : "";
+
+        const prompt = `You are an intellectual curator helping a curious reader discover valuable texts they did not already know existed.
+Based on their loose keyword hints and reading goal, select exactly 2 specific, real, high-signal pieces of text to read today:
+- Loose Keyword Hints: ${prefs.subjects}
+- Reading Goal ("Reading to:"): ${prefs.intent}
+- Target Difficulty: ${prefs.difficulty}
+- Preferred Format: ${prefs.format}${avoidClause}
+
+Select 2 distinct, genuinely illuminating texts (essays, papers, or book chapters) that fit their reading goal without relying on overly obvious clichés.
+Return ONLY a valid JSON array of 2 objects, each with keys:
+- "title": exact title of the piece
+- "author": author's full name
+- "format": short format label (e.g., "Essay", "Paper", "Book Chapter")
+- "difficulty": difficulty level
+- "whyPicked": 1 concise sentence explaining why this specific piece fits their goal ("${prefs.intent}")
+- "summary": 2 concise sentences summarizing its core argument or insight.`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: isReshuffle ? 0.95 : 0.75
+            }
           })
         });
         const data = await res.json();
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
         const items = JSON.parse(rawText);
+
         if (Array.isArray(items) && items.length) {
-          state.readingList = items.map((item, i) => ({
+          state.readingList = items.slice(0, 2).map((item, i) => ({
             id: `ai-${Date.now()}-${i}`,
             title: item.title || "Untitled",
             author: item.author || "Unknown",
             format: item.format || prefs.format,
             difficulty: item.difficulty || prefs.difficulty,
+            whyPicked: item.whyPicked || "",
             summary: item.summary || "",
             completed: false,
             notes: ""
@@ -785,12 +841,16 @@ Return ONLY valid JSON array of objects with keys: "title", "author", "format", 
           renderAll();
         }
       } catch (err) {
-        alert("Could not generate reading list. Check your API key and network connection.");
+        alert("Could not curate today's reading list. Please check your Gemini API key and internet connection.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "✦ Generate Weekly Selection";
+        genBtn.disabled = false;
+        reshuffleBtn.disabled = false;
+        genBtn.textContent = "✦ Curate Today's 2 Texts";
       }
-    });
+    }
+
+    document.getElementById("generate-reading-btn").addEventListener("click", () => curateDailyTexts(false));
+    document.getElementById("reshuffle-reading-btn").addEventListener("click", () => curateDailyTexts(true));
 
     // ==================== RENDER FUNCTIONS ====================
     function renderDiaryArchive() {
@@ -832,27 +892,28 @@ Return ONLY valid JSON array of objects with keys: "title", "author", "format", 
     function renderReadingList() {
       const container = document.getElementById("reading-list-container");
       document.getElementById("read-subjects").value = state.readingPrefs.subjects;
+      document.getElementById("read-intent").value = state.readingPrefs.intent;
       document.getElementById("read-difficulty").value = state.readingPrefs.difficulty;
       document.getElementById("read-format").value = state.readingPrefs.format;
-      document.getElementById("read-day").value = state.readingPrefs.day;
       document.getElementById("read-time").value = state.readingPrefs.time;
 
       if (!state.readingList.length) {
-        container.innerHTML = `<p class="text-sm text-stone-400 col-span-2 text-center py-8">No reading items yet. Click "Generate Weekly Selection" above.</p>`;
+        container.innerHTML = `<p class="text-sm text-stone-400 col-span-2 text-center py-8">No reading items yet. Click "Curate Today's 2 Texts" above.</p>`;
         return;
       }
 
-      container.innerHTML = state.readingList.map(item => `
+      container.innerHTML = state.readingList.map((item, idx) => `
         <div class="bg-white rounded-2xl p-6 border ${item.completed ? 'border-emerald-200 bg-emerald-50/20' : 'border-stone-200/80'} shadow-sm flex flex-col justify-between space-y-4">
           <div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${item.format} · ${item.difficulty}</span>
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Pick #${idx + 1} · ${item.format} · ${item.difficulty}</span>
               <button data-toggle-read="${item.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${item.completed ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
                 ${item.completed ? '✓ Read' : 'Mark Read'}
               </button>
             </div>
             <h3 class="font-serif-editorial text-xl font-semibold text-stone-900 mt-3">${item.title}</h3>
             <p class="text-xs font-medium text-stone-500 mt-0.5">by ${item.author}</p>
+            ${item.whyPicked ? `<p class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 mt-3 leading-relaxed"><strong>Why this pick:</strong> ${item.whyPicked}</p>` : ""}
             <p class="text-sm text-stone-600 mt-3 leading-relaxed">${item.summary}</p>
           </div>
           <div>
@@ -975,8 +1036,8 @@ Return ONLY valid JSON array of objects with keys: "title", "author", "format", 
       const nextItem = state.readingList.find(r => !r.completed);
       document.getElementById("ov-read-done").textContent = readDone;
       document.getElementById("ov-read-total").textContent = readTotal;
-      document.getElementById("ov-read-schedule").textContent = `Schedule: ${state.readingPrefs.day}s at ${state.readingPrefs.time}`;
-      document.getElementById("ov-read-next").textContent = nextItem ? `Up next: ${nextItem.title}` : "All weekly readings completed!";
+      document.getElementById("ov-read-schedule").textContent = `Daily delivery: ${state.readingPrefs.time}`;
+      document.getElementById("ov-read-next").textContent = nextItem ? `Up next: ${nextItem.title}` : "Both daily readings completed!";
       renderReadingList();
     }
 
@@ -1007,15 +1068,18 @@ Return ONLY valid JSON array of objects with keys: "title", "author", "format", 
           document.getElementById("auth-signin-forms").classList.add("hidden");
           document.getElementById("auth-signout-box").classList.remove("hidden");
 
-          // Real-time Firestore listener
           unsubscribeSnapshot = onSnapshot(doc(db, "users", user.uid, "hub", "main"), (snap) => {
             if (snap.exists()) {
-              state = { ...structuredClone(defaultState), ...snap.data() };
+              const incoming = snap.data();
+              state = {
+                ...structuredClone(defaultState),
+                ...incoming,
+                readingPrefs: { ...defaultState.readingPrefs, ...(incoming.readingPrefs || {}) }
+              };
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               loadDiaryForDate(diaryDatePicker.value);
               renderAll();
             } else {
-              // First login: push local data to cloud
               persistState();
             }
           });
