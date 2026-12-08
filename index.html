@@ -272,7 +272,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200">
         <div>
           <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Daily Curated Reading</h1>
-          <p class="text-xs text-stone-500 mt-0.5">2 verified texts every day—angled by AI, grounded in live journalism, essays &amp; scholarly indexes.</p>
+          <p class="text-xs text-stone-500 mt-0.5">2 verified texts every day—angled by AI, grounded in newspapers, essays, archives &amp; scholarly indexes.</p>
         </div>
         <div class="flex items-center gap-2.5">
           <button id="reshuffle-reading-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs sm:text-sm font-semibold shadow-sm transition" title="Reject current picks and draw 2 different texts">
@@ -332,6 +332,7 @@
               <option value="Essays & Longform Articles" selected>Essays &amp; Longform Articles</option>
               <option value="Academic Papers">Academic Papers</option>
               <option value="Book Chapters & Excerpts">Book Chapters &amp; Excerpts</option>
+              <option value="Reference & Encyclopedia Overviews">Reference &amp; Encyclopedia Overviews</option>
               <option value="Mixed Formats">Mixed Formats</option>
             </select>
           </div>
@@ -350,10 +351,18 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100">
-          <p class="text-xs text-stone-500">Gemini API Key (stored locally in your browser):
-            <input id="gemini-api-key" type="password" placeholder="AQ... or AIzaSy..." class="ml-2 text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-44 focus:outline-none focus:border-indigo-600" />
-          </p>
+        <!-- Row 3: API Keys (Gemini + Optional Guardian) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-100">
+          <div class="flex flex-wrap items-center gap-4 text-xs text-stone-500">
+            <label class="flex items-center gap-1.5">
+              <span>Gemini Key:</span>
+              <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-36 focus:outline-none focus:border-indigo-600" />
+            </label>
+            <label class="flex items-center gap-1.5" title="Optional free key from open-platform.theguardian.com for dedicated Guardian columns & Long Reads">
+              <span>Guardian Key <span class="text-stone-400">(optional)</span>:</span>
+              <input id="guardian-api-key" type="password" placeholder="Free Open Platform key" class="text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-40 focus:outline-none focus:border-indigo-600" />
+            </label>
+          </div>
           <button id="save-read-prefs-btn" class="text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 px-3 py-1.5 rounded-lg">Save Preferences</button>
         </div>
       </div>
@@ -771,20 +780,24 @@
       if (scope === "contemporary") {
         cutoff.setMonth(cutoff.getMonth() - 6);
         const isoDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+        const gdeltStamp = `${cutoff.getFullYear()}${String(cutoff.getMonth() + 1).padStart(2, "0")}${String(cutoff.getDate()).padStart(2, "0")}000000`;
         return {
           scope: "contemporary",
           label: "Past 6 Mos",
           isoDate,
+          gdeltStamp,
           unixSeconds: Math.floor(cutoff.getTime() / 1000)
         };
       }
       if (scope === "recent") {
         cutoff.setFullYear(cutoff.getFullYear() - 2);
         const isoDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+        const gdeltStamp = `${cutoff.getFullYear()}${String(cutoff.getMonth() + 1).padStart(2, "0")}${String(cutoff.getDate()).padStart(2, "0")}000000`;
         return {
           scope: "recent",
           label: "Past 2 Yrs",
           isoDate,
+          gdeltStamp,
           unixSeconds: Math.floor(cutoff.getTime() / 1000)
         };
       }
@@ -792,13 +805,16 @@
         scope: "timeless",
         label: "Timeless",
         isoDate: null,
+        gdeltStamp: null,
         unixSeconds: null
       };
     }
 
-    // ==================== VERIFIED CURATION ENGINE (GEMINI + GUARDIAN + ALGOLIA + OPENALEX + WIKIMEDIA) ====================
+    // ==================== VERIFIED CURATION ENGINE (GUARDIAN + GDELT + ALGOLIA + ARCHIVE.ORG + OPENALEX + SCOPED WIKI) ====================
     const apiKeyInput = document.getElementById("gemini-api-key");
+    const guardianKeyInput = document.getElementById("guardian-api-key");
     apiKeyInput.value = localStorage.getItem("folio_gemini_api_key") || "";
+    guardianKeyInput.value = localStorage.getItem("folio_guardian_api_key") || "";
 
     function readCurrentPrefsFromUI() {
       return {
@@ -814,6 +830,7 @@
     document.getElementById("save-read-prefs-btn").addEventListener("click", () => {
       state.readingPrefs = readCurrentPrefsFromUI();
       localStorage.setItem("folio_gemini_api_key", apiKeyInput.value.trim());
+      localStorage.setItem("folio_guardian_api_key", guardianKeyInput.value.trim());
       persistState();
       renderAll();
       alert("Daily reading preferences saved.");
@@ -837,12 +854,24 @@
       return full.length > 260 ? full.slice(0, 257) + "..." : full;
     }
 
-    // 1. Newspaper Reports, Columns & Features (The Guardian Open Platform)
+    function simplifyKeywords(query, maxWords = 2) {
+      return String(query || "")
+        .replace(/[^\w\s-]/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(w => w.length > 2)
+        .slice(0, maxWords)
+        .join(" ");
+    }
+
+    // 1. The Guardian Open Platform (uses user's free personal Guardian key when provided)
     async function searchGuardianJournalism(query, isReshuffle = false, windowInfo = null) {
+      const gKey = guardianKeyInput.value.trim();
+      if (!gKey) return [];
       try {
         const url = new URL("https://content.guardianapis.com/search");
         url.searchParams.set("q", query);
-        url.searchParams.set("api-key", "test");
+        url.searchParams.set("api-key", gKey);
         url.searchParams.set("show-fields", "trailText,byline");
         url.searchParams.set("order-by", windowInfo?.isoDate || isReshuffle ? "newest" : "relevance");
         url.searchParams.set("page-size", "10");
@@ -870,7 +899,7 @@
               summary: stripHtmlTags(r.fields?.trailText) || "Read the full report and commentary on The Guardian.",
               directUrl: r.webUrl,
               isOpenAccess: true,
-              accessNote: "Verified newspaper article / column"
+              accessNote: "Verified open-access newspaper article / column"
             };
           });
       } catch {
@@ -878,22 +907,70 @@
       }
     }
 
-    // 2. Magazine Essays, Independent Columns & Deep-Dive Reports (Algolia / HN Curated Longform)
+    // 2. GDELT Global News & Opinion Columns Index (keyless, CORS-enabled, excludes hard paywalls)
+    async function searchGdeltNewsAndColumns(query, isReshuffle = false, windowInfo = null) {
+      try {
+        const cleanQ = simplifyKeywords(query, 3) || query;
+        const paywalledDomains = ["nytimes.com", "wsj.com", "ft.com", "economist.com", "bloomberg.com", "washingtonpost.com"];
+        const exclusions = paywalledDomains.map(d => `-domain:${d}`).join(" ");
+        const fullQuery = `(${cleanQ}) sourcelang:english ${exclusions}`;
+
+        const url = new URL("https://api.gdeltproject.org/api/v2/doc/doc");
+        url.searchParams.set("query", fullQuery);
+        url.searchParams.set("mode", "artlist");
+        url.searchParams.set("format", "json");
+        url.searchParams.set("maxrecords", "15");
+        url.searchParams.set("sort", isReshuffle ? "datedesc" : "hybridrel");
+        if (windowInfo?.gdeltStamp) {
+          url.searchParams.set("startdatetime", windowInfo.gdeltStamp);
+        }
+
+        const res = await fetch(url.toString());
+        if (!res.ok) return [];
+        const data = await res.json();
+        const articles = Array.isArray(data?.articles) ? data.articles : [];
+
+        return articles
+          .filter(a => a.title && a.url && /^https?:\/\//i.test(a.url))
+          .map(a => {
+            const domain = (a.domain || "").replace(/^www\./, "") || "News Outlet";
+            const rawDate = a.seendate || "";
+            const formattedDate = rawDate.length >= 8
+              ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+              : "";
+            return {
+              title: a.title.trim(),
+              author: domain,
+              venue: `${domain}${formattedDate ? ` (${formattedDate})` : ""}`,
+              format: "Newspaper / Column",
+              summary: `Journalistic report and commentary published by ${domain}. Click below to read the full article on the publisher's site.`,
+              directUrl: a.url,
+              isOpenAccess: true,
+              accessNote: `Verified press article (${domain})`
+            };
+          });
+      } catch {
+        return [];
+      }
+    }
+
+    // 3. Magazine Essays, Independent Columns & Deep-Dive Reports (Algolia / HN Curated Longform)
     async function searchMagazineLongform(query, isReshuffle = false, windowInfo = null) {
       try {
+        const shortQ = simplifyKeywords(query, 2) || query;
         const endpoint = windowInfo?.unixSeconds
           ? "https://hn.algolia.com/api/v1/search_by_date"
           : "https://hn.algolia.com/api/v1/search";
         const url = new URL(endpoint);
-        url.searchParams.set("query", query);
+        url.searchParams.set("query", shortQ);
         url.searchParams.set("tags", "story");
 
-        const filters = ["points>20"];
+        const filters = ["points>5"];
         if (windowInfo?.unixSeconds) {
           filters.push(`created_at_i>${windowInfo.unixSeconds}`);
         }
         url.searchParams.set("numericFilters", filters.join(","));
-        url.searchParams.set("hitsPerPage", "15");
+        url.searchParams.set("hitsPerPage", "20");
         if (isReshuffle) {
           url.searchParams.set("page", String(Math.floor(Math.random() * 2) + 1));
         }
@@ -903,7 +980,11 @@
         const data = await res.json();
         const hits = data?.hits || [];
 
-        const blockedDomains = ["github.com", "youtube.com", "youtu.be", "twitter.com", "x.com", "reddit.com", "news.ycombinator.com", "arxiv.org"];
+        const blockedDomains = [
+          "github.com", "youtube.com", "youtu.be", "twitter.com", "x.com",
+          "reddit.com", "news.ycombinator.com", "arxiv.org", "wikipedia.org",
+          "nytimes.com", "wsj.com", "ft.com", "economist.com", "bloomberg.com"
+        ];
 
         return hits
           .filter(h => {
@@ -923,10 +1004,10 @@
               author: `Published on ${domain}`,
               venue: `${domain}${pubDate ? ` (${pubDate})` : ""}`,
               format: "Essay / Longform",
-              summary: `Curated longform essay and reporting from ${domain} (${h.points || 0} reader endorsements). Click below to read the original article.`,
+              summary: `Curated longform essay and commentary from ${domain} (${h.points || 0} reader endorsements). Click below to read the full piece.`,
               directUrl: h.url,
               isOpenAccess: true,
-              accessNote: `Verified external article (${domain})`
+              accessNote: `Verified external essay (${domain})`
             };
           });
       } catch {
@@ -934,7 +1015,46 @@
       }
     }
 
-    // 3. Encyclopedic Longform Overviews (Wikimedia — used only for Timeless foundational scope)
+    // 4. Internet Archive Texts, Historical Periodicals & Classic Essays (archive.org)
+    async function searchInternetArchiveEssays(query, isReshuffle = false) {
+      try {
+        const cleanQ = simplifyKeywords(query, 3) || query;
+        const url = new URL("https://archive.org/advancedsearch.php");
+        url.searchParams.set("q", `(${cleanQ}) AND mediatype:(texts) AND language:(eng)`);
+        url.searchParams.set("fl[]", "identifier,title,creator,year,description,publisher");
+        url.searchParams.set("sort[]", isReshuffle ? "week desc" : "downloads desc");
+        url.searchParams.set("rows", "10");
+        url.searchParams.set("page", isReshuffle ? String(Math.floor(Math.random() * 2) + 1) : "1");
+        url.searchParams.set("output", "json");
+
+        const res = await fetch(url.toString());
+        if (!res.ok) return [];
+        const data = await res.json();
+        const docs = data?.response?.docs || [];
+
+        return docs
+          .filter(d => d.identifier && d.title)
+          .map(d => {
+            const creator = Array.isArray(d.creator) ? d.creator.join(", ") : (d.creator || "Internet Archive Collection");
+            const desc = Array.isArray(d.description) ? d.description[0] : (d.description || "");
+            const cleanDesc = stripHtmlTags(desc);
+            return {
+              title: String(d.title).trim(),
+              author: creator,
+              venue: `Internet Archive${d.year ? ` (${d.year})` : ""}`,
+              format: "Archival Essay / Text",
+              summary: cleanDesc ? (cleanDesc.length > 240 ? cleanDesc.slice(0, 237) + "..." : cleanDesc) : "Digitized text preserved in the Internet Archive. Open the verified link to read online.",
+              directUrl: `https://archive.org/details/${encodeURIComponent(d.identifier)}`,
+              isOpenAccess: true,
+              accessNote: "Verified open-access Internet Archive text"
+            };
+          });
+      } catch {
+        return [];
+      }
+    }
+
+    // 5. Encyclopedic Reference Overviews (Wikimedia — explicitly requested OR scoped safety net for Timeless foundational goals)
     async function searchWikimediaEssays(query, isReshuffle = false) {
       try {
         const url = new URL("https://en.wikipedia.org/w/api.php");
@@ -958,19 +1078,19 @@
         return pages.filter(p => p.title).map(p => ({
           title: p.title,
           author: "Wikipedia Reference",
-          venue: "Wikimedia Longform Overview",
+          venue: "Wikimedia Encyclopedia Overview",
           format: "Reference Overview",
           summary: p.extract || "Open the verified link below to read the full overview and bibliography.",
           directUrl: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
           isOpenAccess: true,
-          accessNote: "Verified open-access reference overview"
+          accessNote: "Verified open-access encyclopedia overview"
         }));
       } catch {
         return [];
       }
     }
 
-    // 4. Scholarly Papers & Books (OpenAlex)
+    // 6. Scholarly Papers & Books (OpenAlex)
     async function searchOpenAlexWorks(query, preferOpenAccess = true, isReshuffle = false, formatFilter = "", windowInfo = null) {
       const sortParam = windowInfo?.isoDate
         ? (isReshuffle ? "publication_date:desc" : "relevance_score:desc")
@@ -1054,12 +1174,15 @@
       try {
         const isEssayMode = prefs.format === "Essays & Longform Articles";
         const isBookMode = prefs.format === "Book Chapters & Excerpts";
+        const isReferenceMode = prefs.format === "Reference & Encyclopedia Overviews";
         const isMixedMode = prefs.format === "Mixed Formats";
 
         const formatGuidance = isEssayMode
           ? "Focus on journalistic angles, cultural/technological implications, big-picture synthesis, and accessible topics suitable for newspaper columns, magazine features, and essays—avoid narrow lab-experiment jargon."
           : isBookMode
           ? "Focus on foundational books, textbooks, monographs, and survey chapters."
+          : isReferenceMode
+          ? "Focus on core conceptual topics, historical overviews, and canonical frameworks."
           : "Focus on high-signal scholarly papers, reviews, or foundational studies.";
 
         const timeScopeGuidance = prefs.timeScope === "auto"
@@ -1072,10 +1195,10 @@ ${formatGuidance}
 ${timeScopeGuidance}
 ${isReshuffle ? "The reader clicked Reshuffle—pick two fresh, unexpected sub-angles or interdisciplinary bridges they haven't seen yet." : ""}
 
-Generate 2 distinct search queries (2 to 4 simple keywords each, no quotes or boolean operators) to retrieve real texts matching this reading goal.
+Generate 2 distinct search queries (2 to 3 crisp, common keywords each—no quotes, punctuation, or boolean operators) to retrieve real texts matching this reading goal.
 
 Return ONLY a valid JSON array of 2 objects with keys:
-- "searchQuery": 2-4 concise search keywords
+- "searchQuery": 2-3 concise search keywords
 - "timeScope": one of "contemporary", "recent", or "timeless"
 - "angleExplanation": 1 concise sentence explaining why this angle fulfills "${prefs.intent}"`;
 
@@ -1102,6 +1225,11 @@ Return ONLY a valid JSON array of 2 objects with keys:
         const rejectedSet = new Set((state.rejectedTitles || []).map(t => t.toLowerCase()));
         const pickedTitles = new Set();
         const verifiedPicks = [];
+        let wikiUsedCount = 0;
+
+        const isFoundationalGoal =
+          prefs.intent === "Gain a general understanding of the subject" ||
+          prefs.intent === "Build knowledge on specific areas / concepts of the subject";
 
         for (let i = 0; i < Math.min(2, angles.length); i++) {
           const angle = angles[i];
@@ -1112,17 +1240,64 @@ Return ONLY a valid JSON array of 2 objects with keys:
           let windowInfo = getRollingWindow(resolvedScopeKey);
           let fallbackApplied = false;
 
+          // Explicit Encyclopedia & Reference Overviews mode
+          if (isReferenceMode) {
+            const wikiItems = await searchWikimediaEssays(q, isReshuffle);
+            const chosenWiki = wikiItems.find(item => {
+              const lower = item.title.toLowerCase();
+              return !rejectedSet.has(lower) && !pickedTitles.has(lower);
+            });
+            if (chosenWiki) {
+              pickedTitles.add(chosenWiki.title.toLowerCase());
+              verifiedPicks.push({
+                id: `wiki-${Date.now()}-${i}`,
+                title: chosenWiki.title,
+                author: chosenWiki.author,
+                venue: chosenWiki.venue,
+                format: chosenWiki.format,
+                timeScopeLabel: "Timeless",
+                difficulty: prefs.difficulty,
+                whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+                summary: chosenWiki.summary,
+                directUrl: chosenWiki.directUrl,
+                isOpenAccess: true,
+                accessNote: chosenWiki.accessNote,
+                completed: false,
+                notes: ""
+              });
+              continue;
+            }
+          }
+
           const useJournalismAndEssays = isEssayMode || (isMixedMode && i === 0);
 
           if (useJournalismAndEssays) {
             const buildSources = (scopeObj) => {
-              const base = i === 0
-                ? [(sq, sh) => searchGuardianJournalism(sq, sh, scopeObj), (sq, sh) => searchMagazineLongform(sq, sh, scopeObj)]
-                : [(sq, sh) => searchMagazineLongform(sq, sh, scopeObj), (sq, sh) => searchGuardianJournalism(sq, sh, scopeObj)];
+              // Rotate primary sources between Pick #1 (Press/Columns first) and Pick #2 (Longform Essays/Archives first)
+              const sources = i === 0
+                ? [
+                    (sq, sh) => searchGuardianJournalism(sq, sh, scopeObj),
+                    (sq, sh) => searchGdeltNewsAndColumns(sq, sh, scopeObj),
+                    (sq, sh) => searchMagazineLongform(sq, sh, scopeObj)
+                  ]
+                : [
+                    (sq, sh) => searchMagazineLongform(sq, sh, scopeObj),
+                    (sq, sh) => searchGdeltNewsAndColumns(sq, sh, scopeObj),
+                    (sq, sh) => searchGuardianJournalism(sq, sh, scopeObj)
+                  ];
+
               if (scopeObj.scope === "timeless") {
-                base.push(searchWikimediaEssays);
+                sources.push((sq, sh) => searchInternetArchiveEssays(sq, sh));
+                // Scoped Wikipedia safety net: max 1 per draw, only for Timeless foundational goals
+                if (isFoundationalGoal && wikiUsedCount < 1) {
+                  sources.push(async (sq, sh) => {
+                    const res = await searchWikimediaEssays(sq, sh);
+                    if (res.length) wikiUsedCount++;
+                    return res;
+                  });
+                }
               }
-              return base;
+              return sources;
             };
 
             let chosenArticle = null;
