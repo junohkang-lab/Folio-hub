@@ -143,4 +143,1451 @@
         </div>
         <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 shadow-sm">
           <label for="daily-goal-input" class="text-xs font-medium text-stone-600">Daily Target (mins):</label>
-          <input id="daily-goal-input" type="number" min="10" max="720" step="5" value="120" class="w-20 text-sm font-semibold text-stone-9
+          <input id="daily-goal-input" type="number" min="10" max="720" step="5" value="120" class="w-20 text-sm font-semibold text-stone-900 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 focus:outline-none focus:border-amber-600" />
+          <button id="save-goal-btn" class="text-xs bg-stone-900 text-white px-3 py-1.5 rounded-lg hover:bg-stone-800 transition">Set</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Focus Timer -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 shadow-sm flex flex-col items-center justify-center text-center">
+          <div class="flex gap-2 mb-6">
+            <button data-preset="25" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-900 text-white">Focus 25m</button>
+            <button data-preset="50" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200">Deep 50m</button>
+            <button data-preset="5" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200">Break 5m</button>
+            <button data-preset="15" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200">Long Break 15m</button>
+          </div>
+
+          <input id="timer-subject" type="text" placeholder="What are you studying? (e.g., Linear Algebra, Essay Draft)" class="w-full max-w-md text-center text-sm bg-stone-50 border border-stone-200 rounded-xl px-4 py-2 mb-6 focus:outline-none focus:border-amber-600" />
+
+          <div id="timer-display" class="font-mono text-6xl sm:text-7xl font-bold tracking-tight text-stone-900 my-2">
+            25:00
+          </div>
+          <p id="timer-mode-label" class="text-xs uppercase tracking-widest text-stone-400 font-semibold mb-8">Focus Session</p>
+
+          <div class="flex items-center gap-3">
+            <button id="timer-start-btn" class="px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm transition">Start Timer</button>
+            <button id="timer-reset-btn" class="px-4 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium text-sm transition">Reset</button>
+            <button id="timer-complete-btn" class="px-4 py-3 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 font-medium text-sm transition" title="Log elapsed minutes now">Log Elapsed</button>
+          </div>
+        </div>
+
+        <!-- Progress & Quick Manual Log -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm">
+            <h2 class="font-semibold text-stone-900">Today's Goal Progress</h2>
+            <div class="mt-4 flex items-baseline justify-between">
+              <div>
+                <span id="goal-mins-done" class="text-3xl font-bold text-stone-900">0</span>
+                <span class="text-sm text-stone-500"> / <span id="goal-mins-target">120</span> mins</span>
+              </div>
+              <span id="goal-percent" class="text-sm font-semibold text-amber-700">0%</span>
+            </div>
+            <div class="w-full bg-stone-100 h-3 rounded-full mt-3 overflow-hidden">
+              <div id="goal-progress-bar" class="bg-amber-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Manual Log -->
+          <form id="manual-log-form" class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-3">
+            <h2 class="font-semibold text-stone-900">Quick Manual Log</h2>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">Subject / Topic</label>
+              <input id="manual-subject" type="text" required placeholder="e.g., Microeconomics Reading" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-amber-600" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">Minutes</label>
+                <input id="manual-mins" type="number" min="1" max="600" required placeholder="45" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-amber-600" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">Date</label>
+                <input id="manual-date" type="date" required class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-amber-600" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium transition">Add Study Session</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Session Log List -->
+      <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm">
+        <h2 class="font-semibold text-stone-900 mb-4">Recent Study Sessions</h2>
+        <div id="session-list" class="divide-y divide-stone-100 text-sm">
+          <p class="text-stone-400 py-4 text-center">No study sessions logged yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. DAILY DIARY TAB ==================== -->
+    <section id="view-diary" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200">
+        <div>
+          <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Daily Diary &amp; Ideas</h1>
+          <p class="text-xs text-stone-500 mt-0.5">Write at least 50 words daily to build a lasting writing habit.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="diary-streak-badge" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full">0 Day Streak</span>
+          <input id="diary-date-picker" type="date" class="text-sm bg-white border border-stone-200 rounded-xl px-3 py-1.5 font-medium text-stone-800 focus:outline-none focus:border-stone-900" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Main Editor -->
+        <div class="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
+            <p id="diary-prompt-text" class="text-xs text-stone-600 italic flex-1">"What is one concept you understood more clearly today, and why?"</p>
+            <button id="new-prompt-btn" class="text-xs font-medium text-amber-700 hover:text-amber-800 shrink-0">New Prompt ↻</button>
+          </div>
+
+          <input id="diary-title" type="text" placeholder="Entry headline or central thought..." class="w-full font-serif-editorial text-2xl font-semibold text-stone-900 placeholder:text-stone-300 focus:outline-none border-b border-stone-100 pb-2" />
+
+          <textarea id="diary-content" rows="12" placeholder="Begin writing your thoughts, reflections, and half-formed ideas here..." class="w-full font-serif-editorial text-lg leading-relaxed text-stone-800 placeholder:text-stone-300 focus:outline-none resize-y"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-stone-100">
+            <div class="flex items-center gap-3">
+              <span id="diary-word-count" class="text-xs font-medium text-stone-500">0 words</span>
+              <span id="diary-habit-badge" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">✓ Daily 50-word habit met</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="diary-save-status" class="text-xs text-stone-400">Saved</span>
+              <button id="save-diary-btn" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">Save Entry</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Archive Sidebar -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm flex flex-col">
+          <h2 class="font-semibold text-stone-900 mb-3">Past Entries</h2>
+          <input id="diary-search" type="text" placeholder="Search past thoughts..." class="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 mb-4 focus:outline-none focus:border-stone-900" />
+          <div id="diary-archive-list" class="space-y-2 overflow-y-auto max-h-[420px] pr-1">
+            <p class="text-xs text-stone-400 text-center py-6">Your saved diary entries will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. DAILY READING LIST TAB ==================== -->
+    <section id="view-reading" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200">
+        <div>
+          <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Daily Curated Reading</h1>
+          <p class="text-xs text-stone-500 mt-0.5">2 verified texts every day—angled by AI, grounded in live journalism, essays &amp; scholarly indexes.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button id="reshuffle-reading-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs sm:text-sm font-semibold shadow-sm transition" title="Reject current picks and draw 2 different texts">
+            ↻ Reshuffle Picks
+          </button>
+          <button id="generate-reading-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            ✦ Curate Today's 2 Texts
+          </button>
+        </div>
+      </div>
+
+      <!-- Preferences Panel -->
+      <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-stone-900">Curation Specifications</h2>
+          <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">2 verified pieces / day</span>
+        </div>
+
+        <!-- Row 1: Keywords + Reading Intent -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div>
+            <label for="read-subjects" class="block text-xs font-semibold text-stone-700 mb-1">Preferred Subjects (Keywords)</label>
+            <input id="read-subjects" type="text" placeholder="e.g., cognitive bias, urban design, game theory, Stoicism" value="Philosophy, Mathematics, Systems Thinking" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+            <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+              Enter a few loose keywords or a vague hint about areas you'd like to explore—AI translates them into angles and verifies real texts with live URLs.
+            </p>
+          </div>
+
+          <div>
+            <label for="read-intent" class="block text-xs font-semibold text-stone-700 mb-1">Reading to:</label>
+            <select id="read-intent" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+              <option value="Gain a general understanding of the subject" selected>Gain a general understanding of the subject</option>
+              <option value="Find interesting / novel aspects of the subject">Find interesting / novel aspects of the subject</option>
+              <option value="Build knowledge on specific areas / concepts of the subject">Build knowledge on specific areas / concepts of the subject</option>
+              <option value="Discover unexpected connections to other fields">Discover unexpected connections to other fields</option>
+              <option value="Challenge my assumptions with counter-arguments">Challenge my assumptions with counter-arguments</option>
+            </select>
+            <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+              Guides how the curator selects texts—whether broad foundational maps, surprising angles, or deep conceptual building blocks.
+            </p>
+          </div>
+        </div>
+
+        <!-- Row 2: Difficulty, Format, Time Scope, Daily Delivery -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+          <div>
+            <label for="read-difficulty" class="block text-xs font-medium text-stone-600 mb-1">Text Difficulty</label>
+            <select id="read-difficulty" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+              <option value="Introductory / Accessible">Introductory / Accessible</option>
+              <option value="Intermediate / Undergraduate" selected>Intermediate / Undergraduate</option>
+              <option value="Dense / Academic / Primary Source">Dense / Academic / Primary Source</option>
+            </select>
+          </div>
+          <div>
+            <label for="read-format" class="block text-xs font-medium text-stone-600 mb-1">Preferred Format</label>
+            <select id="read-format" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+              <option value="Essays & Longform Articles" selected>Essays &amp; Longform Articles</option>
+              <option value="Academic Papers">Academic Papers</option>
+              <option value="Book Chapters & Excerpts">Book Chapters &amp; Excerpts</option>
+              <option value="Mixed Formats">Mixed Formats</option>
+            </select>
+          </div>
+          <div>
+            <label for="read-timescope" class="block text-xs font-medium text-stone-600 mb-1">Time Scope</label>
+            <select id="read-timescope" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+              <option value="auto" selected>Smart Auto (AI + Goal Aware)</option>
+              <option value="contemporary">Contemporary (Past 6 Months)</option>
+              <option value="recent">Recent Trends (Past 2 Years)</option>
+              <option value="timeless">Timeless &amp; Foundational (All Years)</option>
+            </select>
+          </div>
+          <div>
+            <label for="read-time" class="block text-xs font-medium text-stone-600 mb-1">Daily Delivery Time</label>
+            <input id="read-time" type="time" value="09:00" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100">
+          <p class="text-xs text-stone-500">Gemini API Key (stored locally in your browser):
+            <input id="gemini-api-key" type="password" placeholder="AQ... or AIzaSy..." class="ml-2 text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-44 focus:outline-none focus:border-indigo-600" />
+          </p>
+          <button id="save-read-prefs-btn" class="text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 px-3 py-1.5 rounded-lg">Save Preferences</button>
+        </div>
+      </div>
+
+      <!-- Reading Items List (2 Daily Pieces) -->
+      <div id="reading-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CLOUD ACCOUNT & BACKUP MODAL ==================== -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200 space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 class="font-serif-editorial text-xl font-semibold text-stone-900">Cloud Sync &amp; Data</h3>
+        <button id="close-account-modal" class="text-stone-400 hover:text-stone-800 text-lg">✕</button>
+      </div>
+
+      <div id="auth-status-box" class="bg-stone-50 p-3.5 rounded-xl border border-stone-200/80 text-xs space-y-1">
+        <p class="font-semibold text-stone-800" id="auth-user-email">Not signed in (Saving locally to this browser)</p>
+        <p class="text-stone-500" id="auth-firebase-status">Cloud backup: Folio</p>
+      </div>
+
+      <!-- Sign In Controls -->
+      <div id="auth-signin-forms" class="space-y-3">
+        <button id="google-signin-btn" class="w-full py-2.5 px-4 rounded-xl border border-stone-300 hover:bg-stone-50 text-sm font-medium text-stone-800 flex items-center justify-center gap-2 transition">
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="grow border-t border-stone-200"></div>
+          <span class="shrink mx-3 text-xs text-stone-400">or email</span>
+          <div class="grow border-t border-stone-200"></div>
+        </div>
+
+        <form id="email-auth-form" class="space-y-2.5">
+          <input id="auth-email" type="email" required placeholder="Email address" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-stone-900" />
+          <input id="auth-password" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-stone-900" />
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="submit" data-mode="signin" class="py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">Sign In</button>
+            <button type="button" id="email-signup-btn" class="py-2 rounded-lg bg-stone-100 text-stone-800 text-xs font-semibold hover:bg-stone-200">Create Account</button>
+          </div>
+        </form>
+        <p id="auth-error-msg" class="text-xs text-red-600 hidden"></p>
+      </div>
+
+      <!-- Sign Out Button -->
+      <div id="auth-signout-box" class="hidden">
+        <button id="signout-btn" class="w-full py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">Sign Out</button>
+      </div>
+
+      <!-- Offline JSON Backup -->
+      <div class="pt-3 border-t border-stone-100 space-y-2">
+        <p class="text-xs font-semibold text-stone-700">Portable JSON Backup</p>
+        <div class="flex gap-2">
+          <button id="export-json-btn" class="flex-1 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-800">Export Backup</button>
+          <label class="flex-1 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-800 text-center cursor-pointer">
+            Import Backup
+            <input id="import-json-input" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // Your Firebase Configuration (Project: folio-b18a0)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW02PWB9gZjB5hWbLNRLzVp2jl6sO7GPs",
+      authDomain: "folio-b18a0.firebaseapp.com",
+      projectId: "folio-b18a0",
+      storageBucket: "folio-b18a0.firebasestorage.app",
+      messagingSenderId: "709715457380",
+      appId: "1:709715457380:web:265b5d8be5a5b41245f671",
+      measurementId: "G-EWJEXS1YBD"
+    };
+
+    let auth = null;
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    } catch (err) {
+      console.warn("Firebase running in fallback mode:", err);
+    }
+
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const STORAGE_KEY = "folio_hub_state_v5";
+    const defaultState = {
+      dailyGoal: 120,
+      sessions: [],
+      diary: {},
+      readingPrefs: {
+        subjects: "Philosophy, Mathematics, Systems Thinking",
+        intent: "Gain a general understanding of the subject",
+        difficulty: "Intermediate / Undergraduate",
+        format: "Essays & Longform Articles",
+        timeScope: "auto",
+        time: "09:00"
+      },
+      rejectedTitles: [],
+      readingList: [
+        {
+          id: "sample-1",
+          title: "The Use of Knowledge in Society",
+          author: "F. A. Hayek",
+          venue: "American Economic Review (1945)",
+          format: "Essay / Paper",
+          timeScopeLabel: "Timeless",
+          difficulty: "Intermediate",
+          whyPicked: "Builds a clear mental model of how decentralized systems coordinate information without central control.",
+          summary: "Explores how dispersed local knowledge is communicated across society through price signals rather than a single planner.",
+          directUrl: "https://www.econlib.org/library/Essays/hykKnw.html",
+          isOpenAccess: true,
+          accessNote: "Open-access full text",
+          completed: false,
+          notes: ""
+        },
+        {
+          id: "sample-2",
+          title: "Thinking in Systems: A Primer",
+          author: "Donella H. Meadows",
+          venue: "Chelsea Green Publishing",
+          format: "Book",
+          timeScopeLabel: "Timeless",
+          difficulty: "Introductory",
+          whyPicked: "Provides the foundational vocabulary of stocks, flows, and feedback loops for studying complex systems.",
+          summary: "Introduces how simple feedback mechanisms govern behavior across ecology, economics, and everyday habits.",
+          directUrl: "https://doi.org/10.5822/978-1-61091-432-1",
+          isOpenAccess: false,
+          accessNote: "Publisher DOI landing page (subscription/purchase may be required)",
+          completed: false,
+          notes: ""
+        }
+      ]
+    };
+
+    let state = loadLocalState();
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          readingPrefs: { ...defaultState.readingPrefs, ...(parsed.readingPrefs || {}) }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    async function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (currentUser && db) {
+        try {
+          await setDoc(doc(db, "users", currentUser.uid, "hub", "main"), state, { merge: true });
+        } catch (err) {
+          console.error("Cloud sync write failed:", err);
+        }
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    const tabs = document.querySelectorAll(".tab-btn");
+    const views = document.querySelectorAll(".view-section");
+
+    function switchTab(target) {
+      tabs.forEach(btn => {
+        const active = btn.dataset.tab === target;
+        btn.className = active
+          ? "tab-btn px-3 py-1.5 rounded-lg transition-all bg-white text-stone-900 shadow-sm"
+          : "tab-btn px-3 py-1.5 rounded-lg transition-all text-stone-600 hover:text-stone-900";
+      });
+      views.forEach(sec => {
+        sec.classList.toggle("hidden", sec.id !== `view-${target}`);
+      });
+      renderAll();
+    }
+
+    tabs.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll("[data-goto]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.goto));
+    });
+
+    // ==================== STUDY TIMER & /goal ====================
+    let timerSeconds = 25 * 60;
+    let initialSeconds = 25 * 60;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById("timer-display");
+    const timerStartBtn = document.getElementById("timer-start-btn");
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatTime(timerSeconds);
+    }
+
+    document.querySelectorAll(".timer-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStartBtn.textContent = "Start Timer";
+        const mins = parseInt(btn.dataset.preset, 10);
+        initialSeconds = mins * 60;
+        timerSeconds = initialSeconds;
+        document.getElementById("timer-mode-label").textContent = mins <= 15 ? "Break Session" : "Focus Session";
+        document.querySelectorAll(".timer-preset").forEach(b => {
+          b.className = b === btn
+            ? "timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-900 text-white"
+            : "timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200";
+        });
+        updateTimerUI();
+      });
+    });
+
+    function logStudySession(mins, subject, date = todayStr()) {
+      if (mins <= 0) return;
+      state.sessions.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        date,
+        subject: subject.trim() || "Focused Study",
+        mins: Math.round(mins),
+        timestamp: Date.now()
+      });
+      persistState();
+      renderAll();
+    }
+
+    timerStartBtn.addEventListener("click", () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStartBtn.textContent = "Resume Timer";
+      } else {
+        timerStartBtn.textContent = "Pause";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerStartBtn.textContent = "Start Timer";
+            const completedMins = Math.round(initialSeconds / 60);
+            if (completedMins >= 20) {
+              logStudySession(completedMins, document.getElementById("timer-subject").value);
+            }
+            timerSeconds = initialSeconds;
+            updateTimerUI();
+            alert("Session complete!");
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("timer-reset-btn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = initialSeconds;
+      timerStartBtn.textContent = "Start Timer";
+      updateTimerUI();
+    });
+
+    document.getElementById("timer-complete-btn").addEventListener("click", () => {
+      const elapsed = Math.max(1, Math.round((initialSeconds - timerSeconds) / 60));
+      logStudySession(elapsed, document.getElementById("timer-subject").value);
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = initialSeconds;
+      timerStartBtn.textContent = "Start Timer";
+      updateTimerUI();
+    });
+
+    document.getElementById("save-goal-btn").addEventListener("click", () => {
+      const val = parseInt(document.getElementById("daily-goal-input").value, 10);
+      if (val >= 10) {
+        state.dailyGoal = val;
+        persistState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("manual-date").value = todayStr();
+    document.getElementById("manual-log-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subject = document.getElementById("manual-subject").value;
+      const mins = parseInt(document.getElementById("manual-mins").value, 10);
+      const date = document.getElementById("manual-date").value || todayStr();
+      logStudySession(mins, subject, date);
+      document.getElementById("manual-subject").value = "";
+      document.getElementById("manual-mins").value = "";
+    });
+
+    // ==================== DAILY DIARY ====================
+    const prompts = [
+      "What is one concept you understood more clearly today, and why?",
+      "What idea kept returning to your mind over the past 24 hours?",
+      "If you had to explain today's main takeaway to a friend in three sentences, what would you say?",
+      "What felt difficult or confusing during study today, and how might you approach it tomorrow?",
+      "What is a question worth investigating later this week?"
+    ];
+    let promptIdx = 0;
+
+    const diaryDatePicker = document.getElementById("diary-date-picker");
+    const diaryTitle = document.getElementById("diary-title");
+    const diaryContent = document.getElementById("diary-content");
+    diaryDatePicker.value = todayStr();
+
+    document.getElementById("new-prompt-btn").addEventListener("click", () => {
+      promptIdx = (promptIdx + 1) % prompts.length;
+      document.getElementById("diary-prompt-text").textContent = `"${prompts[promptIdx]}"`;
+    });
+
+    function countWords(text) {
+      return text.trim() ? text.trim().split(/\s+/).length : 0;
+    }
+
+    function updateDiaryWordUI() {
+      const words = countWords(diaryContent.value);
+      document.getElementById("diary-word-count").textContent = `${words} words`;
+      document.getElementById("diary-habit-badge").classList.toggle("hidden", words < 50);
+    }
+
+    function loadDiaryForDate(dateKey) {
+      const entry = state.diary[dateKey] || { title: "", content: "" };
+      diaryTitle.value = entry.title || "";
+      diaryContent.value = entry.content || "";
+      updateDiaryWordUI();
+    }
+
+    diaryDatePicker.addEventListener("change", () => loadDiaryForDate(diaryDatePicker.value));
+
+    let diarySaveTimeout = null;
+    function saveCurrentDiary() {
+      const dateKey = diaryDatePicker.value || todayStr();
+      const title = diaryTitle.value.trim();
+      const content = diaryContent.value;
+      if (!title && !content.trim()) {
+        delete state.diary[dateKey];
+      } else {
+        state.diary[dateKey] = { title, content, updatedAt: Date.now() };
+      }
+      document.getElementById("diary-save-status").textContent = "Saved";
+      persistState();
+      renderAll();
+    }
+
+    [diaryTitle, diaryContent].forEach(el => {
+      el.addEventListener("input", () => {
+        updateDiaryWordUI();
+        document.getElementById("diary-save-status").textContent = "Saving...";
+        clearTimeout(diarySaveTimeout);
+        diarySaveTimeout = setTimeout(saveCurrentDiary, 600);
+      });
+    });
+
+    document.getElementById("save-diary-btn").addEventListener("click", saveCurrentDiary);
+    document.getElementById("diary-search").addEventListener("input", renderDiaryArchive);
+
+    function calculateWritingStreak() {
+      let streak = 0;
+      const d = new Date();
+      while (true) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const entry = state.diary[key];
+        if (entry && countWords(entry.content || "") >= 50) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else if (key === todayStr()) {
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    // ==================== ROLLING DATE WINDOW CALCULATOR ====================
+    function getRollingWindow(scope) {
+      const now = new Date();
+      const cutoff = new Date(now);
+      if (scope === "contemporary") {
+        cutoff.setMonth(cutoff.getMonth() - 6);
+        const isoDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+        return {
+          scope: "contemporary",
+          label: "Past 6 Mos",
+          isoDate,
+          unixSeconds: Math.floor(cutoff.getTime() / 1000)
+        };
+      }
+      if (scope === "recent") {
+        cutoff.setFullYear(cutoff.getFullYear() - 2);
+        const isoDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+        return {
+          scope: "recent",
+          label: "Past 2 Yrs",
+          isoDate,
+          unixSeconds: Math.floor(cutoff.getTime() / 1000)
+        };
+      }
+      return {
+        scope: "timeless",
+        label: "Timeless",
+        isoDate: null,
+        unixSeconds: null
+      };
+    }
+
+    // ==================== VERIFIED CURATION ENGINE (GEMINI + GUARDIAN + ALGOLIA + OPENALEX + WIKIMEDIA) ====================
+    const apiKeyInput = document.getElementById("gemini-api-key");
+    apiKeyInput.value = localStorage.getItem("folio_gemini_api_key") || "";
+
+    function readCurrentPrefsFromUI() {
+      return {
+        subjects: document.getElementById("read-subjects").value.trim() || "General Humanities & Sciences",
+        intent: document.getElementById("read-intent").value,
+        difficulty: document.getElementById("read-difficulty").value,
+        format: document.getElementById("read-format").value,
+        timeScope: document.getElementById("read-timescope").value || "auto",
+        time: document.getElementById("read-time").value || "09:00"
+      };
+    }
+
+    document.getElementById("save-read-prefs-btn").addEventListener("click", () => {
+      state.readingPrefs = readCurrentPrefsFromUI();
+      localStorage.setItem("folio_gemini_api_key", apiKeyInput.value.trim());
+      persistState();
+      renderAll();
+      alert("Daily reading preferences saved.");
+    });
+
+    function stripHtmlTags(html) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html || "";
+      return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+    }
+
+    function reconstructAbstract(invertedIndex) {
+      if (!invertedIndex || typeof invertedIndex !== "object") return "";
+      const words = [];
+      for (const [word, positions] of Object.entries(invertedIndex)) {
+        if (Array.isArray(positions)) {
+          for (const pos of positions) words[pos] = word;
+        }
+      }
+      const full = words.filter(Boolean).join(" ").trim();
+      return full.length > 260 ? full.slice(0, 257) + "..." : full;
+    }
+
+    // 1. Newspaper Reports, Columns & Features (The Guardian Open Platform)
+    async function searchGuardianJournalism(query, isReshuffle = false, windowInfo = null) {
+      try {
+        const url = new URL("https://content.guardianapis.com/search");
+        url.searchParams.set("q", query);
+        url.searchParams.set("api-key", "test");
+        url.searchParams.set("show-fields", "trailText,byline");
+        url.searchParams.set("order-by", windowInfo?.isoDate || isReshuffle ? "newest" : "relevance");
+        url.searchParams.set("page-size", "10");
+        if (windowInfo?.isoDate) {
+          url.searchParams.set("from-date", windowInfo.isoDate);
+        }
+        if (isReshuffle) {
+          url.searchParams.set("page", String(Math.floor(Math.random() * 2) + 1));
+        }
+
+        const res = await fetch(url.toString());
+        if (!res.ok) return [];
+        const data = await res.json();
+        const results = data?.response?.results || [];
+        return results
+          .filter(r => r.webTitle && r.webUrl && r.type === "article")
+          .map(r => {
+            const pubDate = r.webPublicationDate ? new Date(r.webPublicationDate).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
+            const section = r.sectionName || "Journalism";
+            return {
+              title: r.webTitle.trim(),
+              author: r.fields?.byline ? r.fields.byline.trim() : "The Guardian Staff",
+              venue: `The Guardian · ${section}${pubDate ? ` (${pubDate})` : ""}`,
+              format: section.toLowerCase().includes("opinion") ? "Column / Opinion" : "Newspaper Feature",
+              summary: stripHtmlTags(r.fields?.trailText) || "Read the full report and commentary on The Guardian.",
+              directUrl: r.webUrl,
+              isOpenAccess: true,
+              accessNote: "Verified newspaper article / column"
+            };
+          });
+      } catch {
+        return [];
+      }
+    }
+
+    // 2. Magazine Essays, Independent Columns & Deep-Dive Reports (Algolia / HN Curated Longform)
+    async function searchMagazineLongform(query, isReshuffle = false, windowInfo = null) {
+      try {
+        const endpoint = windowInfo?.unixSeconds
+          ? "https://hn.algolia.com/api/v1/search_by_date"
+          : "https://hn.algolia.com/api/v1/search";
+        const url = new URL(endpoint);
+        url.searchParams.set("query", query);
+        url.searchParams.set("tags", "story");
+
+        const filters = ["points>20"];
+        if (windowInfo?.unixSeconds) {
+          filters.push(`created_at_i>${windowInfo.unixSeconds}`);
+        }
+        url.searchParams.set("numericFilters", filters.join(","));
+        url.searchParams.set("hitsPerPage", "15");
+        if (isReshuffle) {
+          url.searchParams.set("page", String(Math.floor(Math.random() * 2) + 1));
+        }
+
+        const res = await fetch(url.toString());
+        if (!res.ok) return [];
+        const data = await res.json();
+        const hits = data?.hits || [];
+
+        const blockedDomains = ["github.com", "youtube.com", "youtu.be", "twitter.com", "x.com", "reddit.com", "news.ycombinator.com", "arxiv.org"];
+
+        return hits
+          .filter(h => {
+            if (!h.title || !h.url || !/^https?:\/\//i.test(h.url)) return false;
+            const lowerUrl = h.url.toLowerCase();
+            if (lowerUrl.endsWith(".pdf")) return false;
+            return !blockedDomains.some(d => lowerUrl.includes(d));
+          })
+          .map(h => {
+            let domain = "Web Publication";
+            try {
+              domain = new URL(h.url).hostname.replace(/^www\./, "");
+            } catch {}
+            const pubDate = h.created_at ? new Date(h.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
+            return {
+              title: h.title.trim(),
+              author: `Published on ${domain}`,
+              venue: `${domain}${pubDate ? ` (${pubDate})` : ""}`,
+              format: "Essay / Longform",
+              summary: `Curated longform essay and reporting from ${domain} (${h.points || 0} reader endorsements). Click below to read the original article.`,
+              directUrl: h.url,
+              isOpenAccess: true,
+              accessNote: `Verified external article (${domain})`
+            };
+          });
+      } catch {
+        return [];
+      }
+    }
+
+    // 3. Encyclopedic Longform Overviews (Wikimedia — used only for Timeless foundational scope)
+    async function searchWikimediaEssays(query, isReshuffle = false) {
+      try {
+        const url = new URL("https://en.wikipedia.org/w/api.php");
+        url.searchParams.set("action", "query");
+        url.searchParams.set("generator", "search");
+        url.searchParams.set("gsrsearch", query);
+        url.searchParams.set("gsrlimit", "6");
+        url.searchParams.set("gsroffset", isReshuffle ? String(Math.floor(Math.random() * 6)) : "0");
+        url.searchParams.set("prop", "extracts|info");
+        url.searchParams.set("exintro", "1");
+        url.searchParams.set("explaintext", "1");
+        url.searchParams.set("exsentences", "3");
+        url.searchParams.set("inprop", "url");
+        url.searchParams.set("format", "json");
+        url.searchParams.set("origin", "*");
+
+        const res = await fetch(url.toString());
+        if (!res.ok) return [];
+        const data = await res.json();
+        const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+        return pages.filter(p => p.title).map(p => ({
+          title: p.title,
+          author: "Wikipedia Reference",
+          venue: "Wikimedia Longform Overview",
+          format: "Reference Overview",
+          summary: p.extract || "Open the verified link below to read the full overview and bibliography.",
+          directUrl: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
+          isOpenAccess: true,
+          accessNote: "Verified open-access reference overview"
+        }));
+      } catch {
+        return [];
+      }
+    }
+
+    // 4. Scholarly Papers & Books (OpenAlex)
+    async function searchOpenAlexWorks(query, preferOpenAccess = true, isReshuffle = false, formatFilter = "", windowInfo = null) {
+      const sortParam = windowInfo?.isoDate
+        ? (isReshuffle ? "publication_date:desc" : "relevance_score:desc")
+        : (isReshuffle ? "relevance_score:desc" : "cited_by_count:desc");
+      const page = isReshuffle ? Math.floor(Math.random() * 2) + 1 : 1;
+
+      const filterParts = [];
+      if (preferOpenAccess) filterParts.push("is_oa:true");
+      if (formatFilter) filterParts.push(formatFilter);
+      if (windowInfo?.isoDate) filterParts.push(`from_publication_date:${windowInfo.isoDate}`);
+
+      const url = new URL("https://api.openalex.org/works");
+      url.searchParams.set("search", query);
+      if (filterParts.length) url.searchParams.set("filter", filterParts.join(","));
+      url.searchParams.set("sort", sortParam);
+      url.searchParams.set("per-page", "8");
+      url.searchParams.set("page", String(page));
+
+      const res = await fetch(url.toString());
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data.results) ? data.results : [];
+    }
+
+    function extractRealLink(work) {
+      const oaUrl = work?.open_access?.oa_url;
+      const bestPdf = work?.best_oa_location?.pdf_url;
+      const bestLanding = work?.best_oa_location?.landing_page_url;
+      const primaryLanding = work?.primary_location?.landing_page_url;
+      const doiUrl = work?.doi;
+
+      if (bestPdf && /^https?:\/\//i.test(bestPdf)) {
+        return { url: bestPdf, isOpenAccess: true, note: "Verified open-access PDF" };
+      }
+      if (oaUrl && /^https?:\/\//i.test(oaUrl)) {
+        return { url: oaUrl, isOpenAccess: true, note: "Verified open-access full text" };
+      }
+      if (bestLanding && /^https?:\/\//i.test(bestLanding)) {
+        return { url: bestLanding, isOpenAccess: true, note: "Verified open-access landing page" };
+      }
+      if (primaryLanding && /^https?:\/\//i.test(primaryLanding)) {
+        return {
+          url: primaryLanding,
+          isOpenAccess: Boolean(work?.open_access?.is_oa),
+          note: work?.open_access?.is_oa ? "Verified publisher page (open access)" : "Verified publisher page (may require institutional/paid access)"
+        };
+      }
+      if (doiUrl && /^https?:\/\//i.test(doiUrl)) {
+        return {
+          url: doiUrl,
+          isOpenAccess: Boolean(work?.open_access?.is_oa),
+          note: "Verified DOI link (publisher access rules apply)"
+        };
+      }
+      return { url: "", isOpenAccess: false, note: "No direct URL indexed in OpenAlex for this record." };
+    }
+
+    async function curateDailyTexts(isReshuffle = false) {
+      const genBtn = document.getElementById("generate-reading-btn");
+      const reshuffleBtn = document.getElementById("reshuffle-reading-btn");
+      const key = apiKeyInput.value.trim();
+
+      state.readingPrefs = readCurrentPrefsFromUI();
+      const prefs = state.readingPrefs;
+
+      if (!key) {
+        alert("Enter your Google Gemini API key in the Curation Specifications box first.");
+        apiKeyInput.focus();
+        return;
+      }
+
+      if (isReshuffle && state.readingList.length) {
+        const currentTitles = state.readingList.map(r => r.title);
+        state.rejectedTitles = [...new Set([...(state.rejectedTitles || []), ...currentTitles])].slice(-40);
+      }
+
+      genBtn.disabled = true;
+      reshuffleBtn.disabled = true;
+      genBtn.textContent = isReshuffle ? "Reshuffling..." : "Discovering...";
+
+      try {
+        const isEssayMode = prefs.format === "Essays & Longform Articles";
+        const isBookMode = prefs.format === "Book Chapters & Excerpts";
+        const isMixedMode = prefs.format === "Mixed Formats";
+
+        const formatGuidance = isEssayMode
+          ? "Focus on journalistic angles, cultural/technological implications, big-picture synthesis, and accessible topics suitable for newspaper columns, magazine features, and essays—avoid narrow lab-experiment jargon."
+          : isBookMode
+          ? "Focus on foundational books, textbooks, monographs, and survey chapters."
+          : "Focus on high-signal scholarly papers, reviews, or foundational studies.";
+
+        const timeScopeGuidance = prefs.timeScope === "auto"
+          ? `For each of the 2 picks, classify "timeScope" as "contemporary" (for fast-moving fields, recent breakthroughs, current trends, or novel developments where works older than 6 months feel stale), "recent" (for evolving discussions over the past 2 years), or "timeless" (for foundational math, classic theory, or historical/conceptual bedrock). You may assign different timeScopes to Pick 1 and Pick 2 if helpful (e.g., 1 timeless foundation + 1 contemporary advance).`
+          : `The user manually locked Time Scope to "${prefs.timeScope}". Set "timeScope" to "${prefs.timeScope}" for both objects and tailor your search keywords to match that timeframe.`;
+
+        const prompt = `Today's date is ${todayStr()}. You are a research curator helping a reader explore "${prefs.subjects}" with the goal: "${prefs.intent}".
+Difficulty level: ${prefs.difficulty}. Preferred format: ${prefs.format}.
+${formatGuidance}
+${timeScopeGuidance}
+${isReshuffle ? "The reader clicked Reshuffle—pick two fresh, unexpected sub-angles or interdisciplinary bridges they haven't seen yet." : ""}
+
+Generate 2 distinct search queries (2 to 4 simple keywords each, no quotes or boolean operators) to retrieve real texts matching this reading goal.
+
+Return ONLY a valid JSON array of 2 objects with keys:
+- "searchQuery": 2-4 concise search keywords
+- "timeScope": one of "contemporary", "recent", or "timeless"
+- "angleExplanation": 1 concise sentence explaining why this angle fulfills "${prefs.intent}"`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: isReshuffle ? 0.95 : 0.7
+            }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status} error from Gemini API`);
+        }
+
+        const rawText = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+        const angles = JSON.parse(rawText);
+
+        const rejectedSet = new Set((state.rejectedTitles || []).map(t => t.toLowerCase()));
+        const pickedTitles = new Set();
+        const verifiedPicks = [];
+
+        for (let i = 0; i < Math.min(2, angles.length); i++) {
+          const angle = angles[i];
+          const q = angle.searchQuery || prefs.subjects;
+          const resolvedScopeKey = prefs.timeScope === "auto"
+            ? (["contemporary", "recent", "timeless"].includes(angle.timeScope) ? angle.timeScope : "timeless")
+            : prefs.timeScope;
+          let windowInfo = getRollingWindow(resolvedScopeKey);
+          let fallbackApplied = false;
+
+          const useJournalismAndEssays = isEssayMode || (isMixedMode && i === 0);
+
+          if (useJournalismAndEssays) {
+            const buildSources = (scopeObj) => {
+              const base = i === 0
+                ? [(sq, sh) => searchGuardianJournalism(sq, sh, scopeObj), (sq, sh) => searchMagazineLongform(sq, sh, scopeObj)]
+                : [(sq, sh) => searchMagazineLongform(sq, sh, scopeObj), (sq, sh) => searchGuardianJournalism(sq, sh, scopeObj)];
+              if (scopeObj.scope === "timeless") {
+                base.push(searchWikimediaEssays);
+              }
+              return base;
+            };
+
+            let chosenArticle = null;
+            for (const searchFn of buildSources(windowInfo)) {
+              const items = await searchFn(q, isReshuffle);
+              chosenArticle = items.find(item => {
+                const lower = item.title.toLowerCase();
+                return !rejectedSet.has(lower) && !pickedTitles.has(lower);
+              });
+              if (chosenArticle) break;
+            }
+
+            // Graceful fallback from 6-month window to 2-year window if a niche keyword has zero hits in the past 6 months
+            if (!chosenArticle && windowInfo.scope === "contemporary") {
+              windowInfo = getRollingWindow("recent");
+              fallbackApplied = true;
+              for (const searchFn of buildSources(windowInfo)) {
+                const items = await searchFn(q, isReshuffle);
+                chosenArticle = items.find(item => {
+                  const lower = item.title.toLowerCase();
+                  return !rejectedSet.has(lower) && !pickedTitles.has(lower);
+                });
+                if (chosenArticle) break;
+              }
+            }
+
+            if (chosenArticle) {
+              pickedTitles.add(chosenArticle.title.toLowerCase());
+              verifiedPicks.push({
+                id: `art-${Date.now()}-${i}`,
+                title: chosenArticle.title,
+                author: chosenArticle.author,
+                venue: chosenArticle.venue,
+                format: chosenArticle.format,
+                timeScopeLabel: fallbackApplied ? `${windowInfo.label} (expanded)` : windowInfo.label,
+                difficulty: prefs.difficulty,
+                whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+                summary: chosenArticle.summary,
+                directUrl: chosenArticle.directUrl,
+                isOpenAccess: chosenArticle.isOpenAccess,
+                accessNote: chosenArticle.accessNote,
+                completed: false,
+                notes: ""
+              });
+              continue;
+            }
+          }
+
+          // Scholarly Papers or Book Chapters via OpenAlex
+          const oaFormatFilter = isBookMode ? "type:book-chapter|book" : "type:article|review";
+          let candidates = await searchOpenAlexWorks(q, true, isReshuffle, oaFormatFilter, windowInfo);
+          if (!candidates.length) {
+            candidates = await searchOpenAlexWorks(q, false, isReshuffle, oaFormatFilter, windowInfo);
+          }
+          // Graceful fallback from 6 months -> 2 years if 0 hits
+          if (!candidates.length && windowInfo.scope === "contemporary") {
+            windowInfo = getRollingWindow("recent");
+            fallbackApplied = true;
+            candidates = await searchOpenAlexWorks(q, true, isReshuffle, oaFormatFilter, windowInfo);
+            if (!candidates.length) {
+              candidates = await searchOpenAlexWorks(q, false, isReshuffle, oaFormatFilter, windowInfo);
+            }
+          }
+
+          const chosen = candidates.find(w => {
+            const title = (w.title || "").trim();
+            if (!title) return false;
+            const lower = title.toLowerCase();
+            return !rejectedSet.has(lower) && !pickedTitles.has(lower);
+          });
+
+          if (chosen) {
+            pickedTitles.add(chosen.title.trim().toLowerCase());
+            const authors = (chosen.authorships || [])
+              .slice(0, 3)
+              .map(a => a?.author?.display_name)
+              .filter(Boolean)
+              .join(", ") || "Unknown Author";
+            const pubDateLabel = chosen.publication_date || chosen.publication_year || "";
+            const venue = chosen?.primary_location?.source?.display_name || (pubDateLabel ? `Published ${pubDateLabel}` : "");
+            const linkInfo = extractRealLink(chosen);
+            const abstractSnippet = reconstructAbstract(chosen.abstract_inverted_index);
+
+            verifiedPicks.push({
+              id: `oa-${Date.now()}-${i}`,
+              title: chosen.title.trim(),
+              author: authors + ((chosen.authorships || []).length > 3 ? " et al." : ""),
+              venue: venue ? `${venue}${pubDateLabel && !venue.includes(String(pubDateLabel)) ? ` (${pubDateLabel})` : ""}` : "",
+              format: chosen.type ? chosen.type.replace(/-/g, " ") : prefs.format,
+              timeScopeLabel: fallbackApplied ? `${windowInfo.label} (expanded)` : windowInfo.label,
+              difficulty: prefs.difficulty,
+              whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+              summary: abstractSnippet || "Abstract not indexed in open metadata—click the verified link below to view the full record and text.",
+              directUrl: linkInfo.url,
+              isOpenAccess: linkInfo.isOpenAccess,
+              accessNote: linkInfo.note,
+              completed: false,
+              notes: ""
+            });
+          }
+        }
+
+        if (verifiedPicks.length) {
+          state.readingList = verifiedPicks;
+          persistState();
+          renderAll();
+        } else {
+          throw new Error("No matching indexed works found for those keywords in that time window. Try broadening keywords or switching Time Scope to Recent Trends (Past 2 Years).");
+        }
+      } catch (err) {
+        alert(`Curation failed: ${err.message}`);
+      } finally {
+        genBtn.disabled = false;
+        reshuffleBtn.disabled = false;
+        genBtn.textContent = "✦ Curate Today's 2 Texts";
+      }
+    }
+
+    document.getElementById("generate-reading-btn").addEventListener("click", () => curateDailyTexts(false));
+    document.getElementById("reshuffle-reading-btn").addEventListener("click", () => curateDailyTexts(true));
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderDiaryArchive() {
+      const container = document.getElementById("diary-archive-list");
+      const query = document.getElementById("diary-search").value.toLowerCase();
+      const keys = Object.keys(state.diary).sort().reverse().filter(k => {
+        const e = state.diary[k];
+        return !query || k.includes(query) || (e.title || "").toLowerCase().includes(query) || (e.content || "").toLowerCase().includes(query);
+      });
+
+      if (!keys.length) {
+        container.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">No matching entries found.</p>`;
+        return;
+      }
+
+      container.innerHTML = keys.map(k => {
+        const e = state.diary[k];
+        const words = countWords(e.content || "");
+        return `
+          <button data-entry-date="${k}" class="w-full text-left p-3 rounded-xl border border-stone-100 hover:border-stone-300 hover:bg-stone-50 transition">
+            <div class="flex items-center justify-between text-xs text-stone-400">
+              <span>${k}</span>
+              <span>${words}w</span>
+            </div>
+            <p class="font-medium text-sm text-stone-900 truncate mt-0.5">${escapeHtml(e.title || "Untitled Reflection")}</p>
+            <p class="text-xs text-stone-500 truncate mt-0.5">${escapeHtml(e.content || "")}</p>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-entry-date]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          diaryDatePicker.value = btn.dataset.entryDate;
+          loadDiaryForDate(btn.dataset.entryDate);
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderReadingList() {
+      const container = document.getElementById("reading-list-container");
+      document.getElementById("read-subjects").value = state.readingPrefs.subjects;
+      document.getElementById("read-intent").value = state.readingPrefs.intent;
+      document.getElementById("read-difficulty").value = state.readingPrefs.difficulty;
+      document.getElementById("read-format").value = state.readingPrefs.format;
+      document.getElementById("read-timescope").value = state.readingPrefs.timeScope || "auto";
+      document.getElementById("read-time").value = state.readingPrefs.time;
+
+      if (!state.readingList.length) {
+        container.innerHTML = `<p class="text-sm text-stone-400 col-span-2 text-center py-8">No reading items yet. Click "Curate Today's 2 Texts" above.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.readingList.map((item, idx) => {
+        const hasUrl = item.directUrl && /^https?:\/\//i.test(item.directUrl);
+        const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(`"${item.title}" ${item.author}`)}`;
+        const scopeBadge = item.timeScopeLabel
+          ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/70">${escapeHtml(item.timeScopeLabel)}</span>`
+          : "";
+
+        const accessBlock = hasUrl
+          ? `<div class="mt-3.5 bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+               <div class="text-xs text-stone-600">
+                 <span class="inline-block w-1.5 h-1.5 rounded-full ${item.isOpenAccess ? 'bg-emerald-500' : 'bg-amber-500'} mr-1.5"></span>
+                 ${escapeHtml(item.accessNote || "Verified source link")}
+               </div>
+               <div class="flex items-center gap-2 shrink-0">
+                 <a href="${escapeHtml(item.directUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+                   ${item.isOpenAccess ? "Read Full Text ↗" : "Open Source / DOI ↗"}
+                 </a>
+                 <a href="${escapeHtml(scholarUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-stone-500 hover:text-stone-800 underline">
+                   Scholar
+                 </a>
+               </div>
+             </div>`
+          : `<div class="mt-3.5 bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+               <span class="text-xs text-stone-600">${escapeHtml(item.accessNote || "No direct URL available for this record.")}</span>
+               <a href="${escapeHtml(scholarUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold shrink-0">
+                 Find on Scholar ↗
+               </a>
+             </div>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-6 border ${item.completed ? 'border-emerald-200 bg-emerald-50/20' : 'border-stone-200/80'} shadow-sm flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700 capitalize">Pick #${idx + 1} · ${escapeHtml(item.format)}</span>
+                  ${scopeBadge}
+                </div>
+                <button data-toggle-read="${item.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${item.completed ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
+                  ${item.completed ? '✓ Read' : 'Mark Read'}
+                </button>
+              </div>
+              <h3 class="font-serif-editorial text-xl font-semibold text-stone-900 mt-3 leading-snug">${escapeHtml(item.title)}</h3>
+              <p class="text-xs font-medium text-stone-500 mt-1">by ${escapeHtml(item.author)}${item.venue ? ` · <span class="text-stone-700">${escapeHtml(item.venue)}</span>` : ""}</p>
+              ${item.whyPicked ? `<p class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 mt-3 leading-relaxed"><strong>Why this angle:</strong> ${escapeHtml(item.whyPicked)}</p>` : ""}
+              <p class="text-sm text-stone-600 mt-3 leading-relaxed">${escapeHtml(item.summary)}</p>
+              ${accessBlock}
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-400 mb-1">Margin Notes</label>
+              <textarea data-note-id="${item.id}" rows="2" placeholder="Jot key takeaways..." class="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg p-2 focus:outline-none focus:border-indigo-600">${escapeHtml(item.notes || "")}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-toggle-read]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.readingList.find(r => r.id === btn.dataset.toggleRead);
+          if (item) {
+            item.completed = !item.completed;
+            persistState();
+            renderAll();
+          }
+        });
+      });
+
+      container.querySelectorAll("[data-note-id]").forEach(area => {
+        area.addEventListener("input", () => {
+          const item = state.readingList.find(r => r.id === area.dataset.noteId);
+          if (item) {
+            item.notes = area.value;
+            persistState();
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      const today = todayStr();
+      document.getElementById("overview-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+
+      // Study stats
+      const todayMins = state.sessions.filter(s => s.date === today).reduce((sum, s) => sum + s.mins, 0);
+      const target = state.dailyGoal || 120;
+      const pct = Math.min(100, Math.round((todayMins / target) * 100));
+
+      document.getElementById("daily-goal-input").value = target;
+      document.getElementById("ov-study-mins").textContent = todayMins;
+      document.getElementById("ov-study-target").textContent = target;
+      document.getElementById("ov-study-bar").style.width = `${pct}%`;
+      document.getElementById("ov-study-status").textContent = todayMins >= target ? "Daily study target achieved!" : `${Math.max(0, target - todayMins)} mins remaining today.`;
+
+      document.getElementById("goal-mins-done").textContent = todayMins;
+      document.getElementById("goal-mins-target").textContent = target;
+      document.getElementById("goal-percent").textContent = `${pct}%`;
+      document.getElementById("goal-progress-bar").style.width = `${pct}%`;
+
+      // Session list
+      const sessionList = document.getElementById("session-list");
+      if (!state.sessions.length) {
+        sessionList.innerHTML = `<p class="text-stone-400 py-4 text-center">No study sessions logged yet.</p>`;
+      } else {
+        sessionList.innerHTML = state.sessions.slice(0, 15).map(s => `
+          <div class="py-3 flex items-center justify-between">
+            <div>
+              <p class="font-medium text-stone-900">${escapeHtml(s.subject)}</p>
+              <p class="text-xs text-stone-400">${s.date}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-semibold text-amber-700">${s.mins} mins</span>
+              <button data-del-session="${s.id}" class="text-xs text-stone-300 hover:text-red-500">✕</button>
+            </div>
+          </div>
+        `).join("");
+        sessionList.querySelectorAll("[data-del-session]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.sessions = state.sessions.filter(s => s.id !== btn.dataset.delSession);
+            persistState();
+            renderAll();
+          });
+        });
+      }
+
+      // 7-Day Chart
+      const chart = document.getElementById("ov-chart");
+      const days = [];
+      let weekTotal = 0;
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const mins = state.sessions.filter(s => s.date === key).reduce((acc, s) => acc + s.mins, 0);
+        weekTotal += mins;
+        days.push({ label: d.toLocaleDateString("en-US", { weekday: "short" }), mins, isToday: i === 0 });
+      }
+      const maxBar = Math.max(target, ...days.map(d => d.mins), 60);
+      document.getElementById("ov-week-total").textContent = `${weekTotal} mins total`;
+      chart.innerHTML = days.map(d => {
+        const hPct = Math.max(6, Math.round((d.mins / maxBar) * 100));
+        return `
+          <div class="flex flex-col items-center h-full justify-end gap-1.5">
+            <span class="text-[11px] font-medium text-stone-500">${d.mins}m</span>
+            <div class="w-full max-w-[36px] bg-stone-100 rounded-t-lg h-24 flex items-end overflow-hidden">
+              <div class="w-full ${d.isToday ? 'bg-amber-600' : 'bg-stone-800'} rounded-t-lg transition-all duration-500" style="height: ${hPct}%"></div>
+            </div>
+            <span class="text-xs ${d.isToday ? 'font-bold text-stone-900' : 'text-stone-400'}">${d.label}</span>
+          </div>
+        `;
+      }).join("");
+
+      // Diary stats
+      const todayEntry = state.diary[today];
+      const todayWords = todayEntry ? countWords(todayEntry.content || "") : 0;
+      const streak = calculateWritingStreak();
+      document.getElementById("ov-diary-words").textContent = todayWords;
+      document.getElementById("ov-diary-streak").textContent = `Current writing streak: ${streak} day${streak === 1 ? '' : 's'}`;
+      document.getElementById("diary-streak-badge").textContent = `${streak} Day Streak`;
+      document.getElementById("ov-diary-preview").textContent = todayEntry?.content
+        ? `"${todayEntry.content.slice(0, 120)}..."`
+        : "No entry written for today yet.";
+      renderDiaryArchive();
+
+      // Reading stats
+      const readDone = state.readingList.filter(r => r.completed).length;
+      const readTotal = state.readingList.length;
+      const nextItem = state.readingList.find(r => !r.completed);
+      document.getElementById("ov-read-done").textContent = readDone;
+      document.getElementById("ov-read-total").textContent = readTotal;
+      document.getElementById("ov-read-schedule").textContent = `Daily delivery: ${state.readingPrefs.time}`;
+      document.getElementById("ov-read-next").textContent = nextItem ? `Up next: ${nextItem.title}` : "Both daily readings completed!";
+      renderReadingList();
+    }
+
+    // ==================== AUTHENTICATION & MODAL ====================
+    const accountModal = document.getElementById("account-modal");
+    document.getElementById("open-account-modal").addEventListener("click", () => accountModal.classList.remove("hidden"));
+    document.getElementById("close-account-modal").addEventListener("click", () => accountModal.classList.add("hidden"));
+
+    const authErr = document.getElementById("auth-error-msg");
+    function showAuthError(msg) {
+      authErr.textContent = msg;
+      authErr.classList.remove("hidden");
+    }
+
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        authErr.classList.add("hidden");
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+
+        if (user) {
+          document.getElementById("sync-dot").className = "w-2 h-2 rounded-full bg-emerald-500";
+          document.getElementById("sync-label").textContent = "Cloud Synced";
+          document.getElementById("auth-user-email").textContent = `Signed in as ${user.email}`;
+          document.getElementById("auth-signin-forms").classList.add("hidden");
+          document.getElementById("auth-signout-box").classList.remove("hidden");
+
+          unsubscribeSnapshot = onSnapshot(doc(db, "users", user.uid, "hub", "main"), (snap) => {
+            if (snap.exists()) {
+              const incoming = snap.data();
+              state = {
+                ...structuredClone(defaultState),
+                ...incoming,
+                readingPrefs: { ...defaultState.readingPrefs, ...(incoming.readingPrefs || {}) }
+              };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              loadDiaryForDate(diaryDatePicker.value);
+              renderAll();
+            } else {
+              persistState();
+            }
+          });
+        } else {
+          document.getElementById("sync-dot").className = "w-2 h-2 rounded-full bg-amber-500";
+          document.getElementById("sync-label").textContent = "Local Mode";
+          document.getElementById("auth-user-email").textContent = "Not signed in (Saving locally to this browser)";
+          document.getElementById("auth-signin-forms").classList.remove("hidden");
+          document.getElementById("auth-signout-box").classList.add("hidden");
+        }
+      });
+
+      document.getElementById("google-signin-btn").addEventListener("click", async () => {
+        try {
+          await signInWithPopup(auth, new GoogleAuthProvider());
+        } catch (err) {
+          showAuthError(err.message);
+        }
+      });
+
+      document.getElementById("email-auth-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await signInWithEmailAndPassword(auth, document.getElementById("auth-email").value, document.getElementById("auth-password").value);
+        } catch (err) {
+          showAuthError(err.message);
+        }
+      });
+
+      document.getElementById("email-signup-btn").addEventListener("click", async () => {
+        try {
+          await createUserWithEmailAndPassword(auth, document.getElementById("auth-email").value, document.getElementById("auth-password").value);
+        } catch (err) {
+          showAuthError(err.message);
+        }
+      });
+
+      document.getElementById("signout-btn").addEventListener("click", () => signOut(auth));
+    }
+
+    // JSON Export / Import
+    document.getElementById("export-json-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `folio-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("import-json-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          state = { ...structuredClone(defaultState), ...imported };
+          persistState();
+          loadDiaryForDate(diaryDatePicker.value);
+          renderAll();
+          alert("Backup restored successfully!");
+        } catch {
+          alert("Invalid backup JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Initial Load
+    loadDiaryForDate(todayStr());
+    renderAll();
+  </script>
+</body>
+</html>
