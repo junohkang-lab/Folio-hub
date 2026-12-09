@@ -15,7 +15,7 @@
       color: #1C1917;
     }
     .font-serif-editorial {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: 'Times New Roman', Times, Georgia, serif;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -240,9 +240,9 @@
             <button id="new-prompt-btn" class="text-xs font-medium text-amber-700 hover:text-amber-800 shrink-0">New Prompt ↻</button>
           </div>
 
-          <input id="diary-title" type="text" placeholder="Entry headline or central thought..." class="w-full font-serif-editorial text-2xl font-semibold text-stone-900 placeholder:text-stone-300 focus:outline-none border-b border-stone-100 pb-2" />
+         <input id="diary-title" type="text" name="diary-entry-heading" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Entry headline or central thought..." class="w-full font-serif-editorial text-2xl font-semibold text-stone-900 placeholder:text-stone-300 focus:outline-none border-b border-stone-100 pb-2" />
 
-          <textarea id="diary-content" rows="12" placeholder="Begin writing your thoughts, reflections, and half-formed ideas here..." class="w-full font-serif-editorial text-lg leading-relaxed text-stone-800 placeholder:text-stone-300 focus:outline-none resize-y"></textarea>
+          <textarea id="diary-content" name="diary-entry-body" rows="12" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Begin writing your thoughts, reflections, and half-formed ideas here..." class="w-full font-serif-editorial text-lg leading-relaxed text-stone-800 placeholder:text-stone-300 focus:outline-none resize-y"></textarea>
 
           <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-stone-100">
             <div class="flex items-center gap-3">
