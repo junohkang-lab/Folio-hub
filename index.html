@@ -109,15 +109,15 @@
           <div>
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">Daily Reading</span>
-              <button data-goto="reading" class="text-xs text-stone-400 hover:text-stone-800 font-medium">2 Picks →</button>
+              <button data-goto="reading" class="text-xs text-stone-400 hover:text-stone-800 font-medium">4 Picks →</button>
             </div>
             <div class="mt-4 flex items-baseline gap-2">
               <span id="ov-read-done" class="text-3xl font-bold text-stone-900">0</span>
-              <span class="text-sm text-stone-500">/ <span id="ov-read-total">2</span> read today</span>
+              <span class="text-sm text-stone-500">/ <span id="ov-read-total">4</span> read today</span>
             </div>
-            <p id="ov-read-mode" class="text-xs text-stone-500 mt-3">Mode: Serendipity Curator</p>
+            <p id="ov-read-logged-total" class="text-xs font-medium text-indigo-700 mt-3">Total logged reads: 0</p>
           </div>
-          <p id="ov-read-next" class="text-xs text-stone-600 mt-4 truncate">Open Reading to draw today's 2 curated texts.</p>
+          <p id="ov-read-next" class="text-xs text-stone-600 mt-4 truncate">Open Reading to draw today's 4 curated texts.</p>
         </div>
       </div>
 
@@ -273,29 +273,51 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-stone-200">
         <div>
           <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Daily Curated Reading</h1>
-          <p class="text-xs text-stone-500 mt-0.5">2 open-access texts drawn across Aeon, Lit Hub, Smithsonian, Quanta, Works in Progress, Nautilus, HowStuffWorks &amp; The Guardian.</p>
+          <p class="text-xs text-stone-500 mt-0.5">4 open-access texts drawn across Aeon, Lit Hub, Smithsonian, Quanta, Works in Progress, Nautilus, HowStuffWorks &amp; The Guardian.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
           <button id="curate-new-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
             ↻ Curate New Picks
           </button>
-          <button id="send-email-now-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs sm:text-sm font-semibold shadow-sm transition" title="Open a pre-filled email draft with today's 2 curated texts">
+          <button id="send-email-now-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs sm:text-sm font-semibold shadow-sm transition" title="Open a pre-filled email draft with today's curated texts">
             ✉ Send to Email Now
           </button>
         </div>
       </div>
 
-      <!-- Reading Items List (2 Daily Pieces — Prominent Primary Focus) -->
+      <!-- Reading Items List (4 Daily Pieces in 2x2 Grid — Prominent Primary Focus) -->
       <div id="reading-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
 
-      <!-- Subtle Toggle & Hidden Drawer for Email Delivery + Custom Topic Research -->
-      <div class="pt-2">
-        <button id="toggle-research-drawer-btn" class="flex items-center gap-2 text-xs font-medium text-stone-500 hover:text-stone-900 transition">
-          <span id="drawer-caret" class="inline-block transition-transform">▸</span>
-          <span>⚙ Email Settings &amp; Targeted Topic Research</span>
-        </button>
+      <!-- Collapsible Drawers: 1) Read Log & 2) Email Settings / Targeted Topic Research -->
+      <div class="pt-2 space-y-3">
+        <div class="flex flex-wrap items-center gap-6">
+          <button id="toggle-readlog-drawer-btn" class="flex items-center gap-2 text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+            <span id="readlog-caret" class="inline-block transition-transform">▸</span>
+            <span>📚 Reading Log (<span id="readlog-count-label">0</span> Read)</span>
+          </button>
 
-        <div id="research-drawer" class="hidden mt-3 bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-5">
+          <button id="toggle-research-drawer-btn" class="flex items-center gap-2 text-xs font-medium text-stone-500 hover:text-stone-900 transition">
+            <span id="drawer-caret" class="inline-block transition-transform">▸</span>
+            <span>⚙ Email Settings &amp; Targeted Topic Research</span>
+          </button>
+        </div>
+
+        <!-- Drawer 1: Reading Log Archive -->
+        <div id="readlog-drawer" class="hidden bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
+            <div>
+              <h3 class="text-sm font-semibold text-stone-900">Completed Reading Archive</h3>
+              <p class="text-xs text-stone-500">Every piece you mark as read is saved here along with your margin notes.</p>
+            </div>
+            <input id="readlog-search" type="text" placeholder="Filter by title, author, publication, or notes..." class="w-full sm:w-72 text-xs bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div id="readlog-list" class="divide-y divide-stone-100 max-h-[420px] overflow-y-auto pr-1">
+            <p class="text-xs text-stone-400 text-center py-6">No texts marked as read yet.</p>
+          </div>
+        </div>
+
+        <!-- Drawer 2: Email Settings & Targeted Topic Research -->
+        <div id="research-drawer" class="hidden bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-5">
           <!-- Section A: Email & Scheduled Delivery (Schedule locked for later) -->
           <div class="space-y-3 pb-4 border-b border-stone-100">
             <div class="flex items-center justify-between">
@@ -501,7 +523,7 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
-    const STORAGE_KEY = "folio_hub_state_v6";
+    const STORAGE_KEY = "folio_hub_state_v7";
     const defaultState = {
       dailyGoal: 120,
       sessions: [],
@@ -517,6 +539,7 @@
         time: "09:00"
       },
       seenTitles: [],
+      readHistory: [],
       readingList: [
         {
           id: "sample-1",
@@ -547,6 +570,36 @@
           accessNote: "Publisher DOI landing page",
           completed: false,
           notes: ""
+        },
+        {
+          id: "sample-3",
+          title: "As We May Think",
+          author: "Vannevar Bush",
+          venue: "The Atlantic (1945)",
+          format: "Essay",
+          timeScopeLabel: "",
+          whyPicked: "",
+          summary: "Envisions the 'memex', a personal associative memory machine that anticipated hypertext and modern personal knowledge tools.",
+          directUrl: "https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/",
+          isOpenAccess: true,
+          accessNote: "Open-access archive essay",
+          completed: false,
+          notes: ""
+        },
+        {
+          id: "sample-4",
+          title: "More Is Different",
+          author: "P. W. Anderson",
+          venue: "Science (1972)",
+          format: "Science Essay",
+          timeScopeLabel: "",
+          whyPicked: "",
+          summary: "Explains why reducing a system to its fundamental particles does not allow us to reconstruct the emergent laws of complex wholes.",
+          directUrl: "https://www.science.org/doi/10.1126/science.177.4047.393",
+          isOpenAccess: false,
+          accessNote: "Publisher DOI landing page",
+          completed: false,
+          notes: ""
         }
       ]
     };
@@ -557,13 +610,14 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("folio_hub_state_v5");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("folio_hub_state_v6") || localStorage.getItem("folio_hub_state_v5");
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
         return {
           ...structuredClone(defaultState),
           ...parsed,
           seenTitles: parsed.seenTitles || parsed.rejectedTitles || [],
+          readHistory: Array.isArray(parsed.readHistory) ? parsed.readHistory : [],
           readingPrefs: { ...defaultState.readingPrefs, ...(parsed.readingPrefs || {}) }
         };
       } catch {
@@ -802,7 +856,16 @@
       return streak;
     }
 
-    // ==================== DRAWER TOGGLE & SETTINGS ====================
+    // ==================== DRAWERS & SETTINGS ====================
+    const readLogBtn = document.getElementById("toggle-readlog-drawer-btn");
+    const readLogPanel = document.getElementById("readlog-drawer");
+    const readLogCaret = document.getElementById("readlog-caret");
+
+    readLogBtn.addEventListener("click", () => {
+      const isHidden = readLogPanel.classList.toggle("hidden");
+      readLogCaret.style.transform = isHidden ? "rotate(0deg)" : "rotate(90deg)";
+    });
+
     const drawerBtn = document.getElementById("toggle-research-drawer-btn");
     const drawerPanel = document.getElementById("research-drawer");
     const drawerCaret = document.getElementById("drawer-caret");
@@ -811,6 +874,8 @@
       const isHidden = drawerPanel.classList.toggle("hidden");
       drawerCaret.style.transform = isHidden ? "rotate(0deg)" : "rotate(90deg)";
     });
+
+    document.getElementById("readlog-search").addEventListener("input", renderReadLog);
 
     const apiKeyInput = document.getElementById("gemini-api-key");
     const guardianKeyInput = document.getElementById("guardian-api-key");
@@ -838,6 +903,38 @@
       renderAll();
       alert("Settings saved.");
     });
+
+    // ==================== READ HISTORY SYNC HELPERS ====================
+    function itemDedupeKey(item) {
+      return (item.directUrl || item.title || "").trim().toLowerCase();
+    }
+
+    function syncItemWithReadHistory(item) {
+      const key = itemDedupeKey(item);
+      if (!key) return;
+
+      if (item.completed) {
+        const existingIdx = state.readHistory.findIndex(h => itemDedupeKey(h) === key);
+        const record = {
+          id: item.id || `hist-${Date.now()}`,
+          title: item.title,
+          author: item.author,
+          venue: item.venue || "",
+          format: item.format || "",
+          directUrl: item.directUrl || "",
+          notes: item.notes || "",
+          readDate: existingIdx >= 0 ? state.readHistory[existingIdx].readDate : todayStr(),
+          updatedAt: Date.now()
+        };
+        if (existingIdx >= 0) {
+          state.readHistory[existingIdx] = record;
+        } else {
+          state.readHistory.unshift(record);
+        }
+      } else {
+        state.readHistory = state.readHistory.filter(h => itemDedupeKey(h) !== key);
+      }
+    }
 
     // ==================== SEND CURATED LIST TO EMAIL NOW ====================
     document.getElementById("send-email-now-btn").addEventListener("click", () => {
@@ -904,10 +1001,10 @@
 
     function recordSeenTitles(items) {
       const titles = items.map(r => r.title).filter(Boolean);
-      state.seenTitles = [...new Set([...(state.seenTitles || []), ...titles])].slice(-80);
+      state.seenTitles = [...new Set([...(state.seenTitles || []), ...titles])].slice(-120);
     }
 
-    // ==================== 1. PURE SERENDIPITY CURATOR (DEFAULT — ZERO API KEYS, NO AI TASTE FILTER) ====================
+    // ==================== 1. PURE SERENDIPITY CURATOR (DEFAULT — 4 PICKS ACROSS 8 PUBLICATIONS) ====================
     const CURATED_PUBLICATIONS = [
       {
         id: "aeon",
@@ -1050,7 +1147,7 @@
     async function curateSerendipityTexts() {
       const btn = document.getElementById("curate-new-btn");
       btn.disabled = true;
-      btn.textContent = "Drawing 2 Picks...";
+      btn.textContent = "Drawing 4 Picks...";
 
       try {
         if (state.readingList.length) {
@@ -1058,46 +1155,30 @@
         }
 
         const seenSet = new Set((state.seenTitles || []).map(t => t.toLowerCase()));
-        // Shuffle all 8 publications and query 4 of them in parallel so each draw samples fresh desks
-        const selectedPubs = shuffleArray(CURATED_PUBLICATIONS).slice(0, 4);
-        const feedBatches = await Promise.all(selectedPubs.map(pub => fetchPublicationFeed(pub)));
+        const readSet = new Set((state.readHistory || []).map(h => h.title.toLowerCase()));
+        const TARGET_COUNT = 4;
+
+        // Shuffle all 8 publications and query 5 in parallel first
+        const shuffledPubs = shuffleArray(CURATED_PUBLICATIONS);
+        const firstWave = shuffledPubs.slice(0, 5);
+        const secondWave = shuffledPubs.slice(5);
 
         const picks = [];
         const usedSources = new Set();
 
-        for (const batch of shuffleArray(feedBatches)) {
-          if (picks.length >= 2) break;
-          const unseen = batch.filter(item => !seenSet.has(item.title.toLowerCase()) && !usedSources.has(item.sourceId));
-          const pool = unseen.length ? unseen : batch.filter(item => !usedSources.has(item.sourceId));
-          if (pool.length) {
-            const chosen = pool[Math.floor(Math.random() * Math.min(pool.length, 6))];
-            usedSources.add(chosen.sourceId);
-            picks.push({
-              id: `cur-${Date.now()}-${picks.length}`,
-              title: chosen.title,
-              author: chosen.author,
-              venue: chosen.venue,
-              format: chosen.format,
-              timeScopeLabel: "",
-              whyPicked: "",
-              summary: chosen.summary,
-              directUrl: chosen.directUrl,
-              isOpenAccess: true,
-              accessNote: chosen.accessNote,
-              completed: false,
-              notes: ""
-            });
-          }
-        }
-
-        // If fewer than 2 publications responded, query the remaining 4 publications
-        if (picks.length < 2) {
-          const remainingPubs = CURATED_PUBLICATIONS.filter(p => !selectedPubs.some(s => s.id === p.id));
-          const extraBatches = await Promise.all(remainingPubs.map(pub => fetchPublicationFeed(pub)));
-          for (const batch of shuffleArray(extraBatches)) {
-            if (picks.length >= 2) break;
-            const unseen = batch.filter(item => !seenSet.has(item.title.toLowerCase()) && !usedSources.has(item.sourceId));
-            const pool = unseen.length ? unseen : batch.filter(item => !usedSources.has(item.sourceId));
+        const collectFromBatches = (batches) => {
+          for (const batch of shuffleArray(batches)) {
+            if (picks.length >= TARGET_COUNT) break;
+            const unseen = batch.filter(
+              item =>
+                !seenSet.has(item.title.toLowerCase()) &&
+                !readSet.has(item.title.toLowerCase()) &&
+                !usedSources.has(item.sourceId)
+            );
+            const fallbackPool = batch.filter(
+              item => !readSet.has(item.title.toLowerCase()) && !usedSources.has(item.sourceId)
+            );
+            const pool = unseen.length ? unseen : fallbackPool;
             if (pool.length) {
               const chosen = pool[Math.floor(Math.random() * Math.min(pool.length, 6))];
               usedSources.add(chosen.sourceId);
@@ -1118,6 +1199,14 @@
               });
             }
           }
+        };
+
+        const firstBatches = await Promise.all(firstWave.map(pub => fetchPublicationFeed(pub)));
+        collectFromBatches(firstBatches);
+
+        if (picks.length < TARGET_COUNT && secondWave.length) {
+          const secondBatches = await Promise.all(secondWave.map(pub => fetchPublicationFeed(pub)));
+          collectFromBatches(secondBatches);
         }
 
         if (!picks.length) {
@@ -1138,7 +1227,7 @@
 
     document.getElementById("curate-new-btn").addEventListener("click", curateSerendipityTexts);
 
-    // ==================== 2. SIDE FEATURE: TARGETED TOPIC RESEARCH ====================
+    // ==================== 2. SIDE FEATURE: TARGETED TOPIC RESEARCH (4 PICKS) ====================
     function getRollingWindow(scope) {
       const now = new Date();
       const cutoff = new Date(now);
@@ -1332,7 +1421,7 @@
         url.searchParams.set("action", "query");
         url.searchParams.set("generator", "search");
         url.searchParams.set("gsrsearch", query);
-        url.searchParams.set("gsrlimit", "6");
+        url.searchParams.set("gsrlimit", "8");
         url.searchParams.set("prop", "extracts|info");
         url.searchParams.set("exintro", "1");
         url.searchParams.set("explaintext", "1");
@@ -1371,7 +1460,7 @@
       url.searchParams.set("search", query);
       if (filterParts.length) url.searchParams.set("filter", filterParts.join(","));
       url.searchParams.set("sort", sortParam);
-      url.searchParams.set("per-page", "8");
+      url.searchParams.set("per-page", "10");
 
       const res = await fetch(url.toString());
       if (!res.ok) return [];
@@ -1416,7 +1505,7 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "Searching Topic...";
+      btn.textContent = "Searching 4 Picks...";
 
       try {
         const isEssayMode = prefs.format === "Essays & Longform Articles";
@@ -1431,8 +1520,8 @@
         const prompt = `Today's date is ${todayStr()}. Help a reader research "${prefs.subjects}" with the goal: "${prefs.intent}".
 Difficulty: ${prefs.difficulty}. Format: ${prefs.format}.
 ${timeScopeGuidance}
-Generate 2 distinct search queries (2 to 3 crisp keywords each, no punctuation or boolean operators).
-Return ONLY a valid JSON array of 2 objects with keys:
+Generate 4 distinct search angles/queries (2 to 3 crisp keywords each, no punctuation or boolean operators).
+Return ONLY a valid JSON array of 4 objects with keys:
 - "searchQuery": 2-3 concise keywords
 - "timeScope": "contemporary", "recent", or "timeless"
 - "angleExplanation": 1 concise sentence explaining how this angle fits "${prefs.intent}"`;
@@ -1442,7 +1531,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+            generationConfig: { responseMimeType: "application/json", temperature: 0.75 }
           })
         });
 
@@ -1461,7 +1550,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
           prefs.intent === "Gain a general understanding of the subject" ||
           prefs.intent === "Build knowledge on specific areas / concepts of the subject";
 
-        for (let i = 0; i < Math.min(2, angles.length); i++) {
+        for (let i = 0; i < Math.min(4, angles.length); i++) {
           const angle = angles[i];
           const q = angle.searchQuery || prefs.subjects;
           const resolvedScopeKey = prefs.timeScope === "auto"
@@ -1494,9 +1583,9 @@ Return ONLY a valid JSON array of 2 objects with keys:
             }
           }
 
-          if (isEssayMode || (isMixedMode && i === 0)) {
+          if (isEssayMode || (isMixedMode && i < 2)) {
             const buildSources = (scopeObj) => {
-              const sources = i === 0
+              const sources = i % 2 === 0
                 ? [(sq) => searchGuardianJournalism(sq, scopeObj), (sq) => searchGdeltNewsAndColumns(sq, scopeObj), (sq) => searchMagazineLongform(sq, scopeObj)]
                 : [(sq) => searchMagazineLongform(sq, scopeObj), (sq) => searchGdeltNewsAndColumns(sq, scopeObj), (sq) => searchGuardianJournalism(sq, scopeObj)];
 
@@ -1655,6 +1744,63 @@ Return ONLY a valid JSON array of 2 objects with keys:
         .replace(/"/g, "&quot;");
     }
 
+    function renderReadLog() {
+      const listEl = document.getElementById("readlog-list");
+      const countEl = document.getElementById("readlog-count-label");
+      const history = state.readHistory || [];
+      countEl.textContent = history.length;
+
+      const query = (document.getElementById("readlog-search")?.value || "").toLowerCase().trim();
+      const filtered = history.filter(h =>
+        !query ||
+        (h.title || "").toLowerCase().includes(query) ||
+        (h.author || "").toLowerCase().includes(query) ||
+        (h.venue || "").toLowerCase().includes(query) ||
+        (h.notes || "").toLowerCase().includes(query)
+      );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">${history.length ? "No matching read items." : "No texts marked as read yet. Click 'Mark Read' on any card above to log it here."}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(h => {
+        const hasUrl = h.directUrl && /^https?:\/\//i.test(h.directUrl);
+        return `
+          <div class="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-stone-400">
+                <span class="font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">✓ ${escapeHtml(h.readDate || "")}</span>
+                ${h.venue ? `<span>${escapeHtml(h.venue)}</span>` : ""}
+              </div>
+              <p class="font-serif-editorial text-base font-semibold text-stone-900 leading-snug">
+                ${hasUrl
+                  ? `<a href="${escapeHtml(h.directUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700 underline decoration-stone-300 underline-offset-2">${escapeHtml(h.title)} ↗</a>`
+                  : escapeHtml(h.title)}
+              </p>
+              <p class="text-xs text-stone-500">by ${escapeHtml(h.author || "Unknown")}</p>
+              ${h.notes ? `<p class="text-xs text-stone-700 bg-stone-50 border border-stone-200/70 rounded-lg px-2.5 py-1.5 mt-1.5"><strong>Notes:</strong> ${escapeHtml(h.notes)}</p>` : ""}
+            </div>
+            <button data-del-history="${escapeHtml(h.id)}" class="text-xs text-stone-300 hover:text-red-500 self-start shrink-0" title="Remove from Read Log">✕</button>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-del-history]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.delHistory;
+          const target = state.readHistory.find(h => h.id === id);
+          state.readHistory = state.readHistory.filter(h => h.id !== id);
+          if (target) {
+            const activeMatch = state.readingList.find(r => itemDedupeKey(r) === itemDedupeKey(target));
+            if (activeMatch) activeMatch.completed = false;
+          }
+          persistState();
+          renderAll();
+        });
+      });
+    }
+
     function renderReadingList() {
       const container = document.getElementById("reading-list-container");
       document.getElementById("read-email-to").value = state.readingPrefs.emailTo || currentUser?.email || "";
@@ -1665,6 +1811,8 @@ Return ONLY a valid JSON array of 2 objects with keys:
       document.getElementById("read-format").value = state.readingPrefs.format;
       document.getElementById("read-timescope").value = state.readingPrefs.timeScope || "auto";
       document.getElementById("read-time").value = state.readingPrefs.time;
+
+      renderReadLog();
 
       if (!state.readingList.length) {
         container.innerHTML = `<p class="text-sm text-stone-400 col-span-2 text-center py-8">No reading items yet. Click "Curate New Picks" above.</p>`;
@@ -1731,6 +1879,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
           const item = state.readingList.find(r => r.id === btn.dataset.toggleRead);
           if (item) {
             item.completed = !item.completed;
+            syncItemWithReadHistory(item);
             persistState();
             renderAll();
           }
@@ -1742,6 +1891,10 @@ Return ONLY a valid JSON array of 2 objects with keys:
           const item = state.readingList.find(r => r.id === area.dataset.noteId);
           if (item) {
             item.notes = area.value;
+            if (item.completed) {
+              syncItemWithReadHistory(item);
+              renderReadLog();
+            }
             persistState();
           }
         });
@@ -1837,10 +1990,11 @@ Return ONLY a valid JSON array of 2 objects with keys:
       const readDone = state.readingList.filter(r => r.completed).length;
       const readTotal = state.readingList.length;
       const nextItem = state.readingList.find(r => !r.completed);
+      const totalLogged = (state.readHistory || []).length;
       document.getElementById("ov-read-done").textContent = readDone;
       document.getElementById("ov-read-total").textContent = readTotal;
-      document.getElementById("ov-read-mode").textContent = "Mode: Serendipity Curator";
-      document.getElementById("ov-read-next").textContent = nextItem ? `Up next: ${nextItem.title}` : "Both daily readings completed!";
+      document.getElementById("ov-read-logged-total").textContent = `Total logged reads: ${totalLogged}`;
+      document.getElementById("ov-read-next").textContent = nextItem ? `Up next: ${nextItem.title}` : "All 4 daily readings completed!";
       renderReadingList();
     }
 
@@ -1877,6 +2031,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
               state = {
                 ...structuredClone(defaultState),
                 ...incoming,
+                readHistory: Array.isArray(incoming.readHistory) ? incoming.readHistory : [],
                 readingPrefs: { ...defaultState.readingPrefs, ...(incoming.readingPrefs || {}) }
               };
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1941,7 +2096,11 @@ Return ONLY a valid JSON array of 2 objects with keys:
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          state = { ...structuredClone(defaultState), ...imported };
+          state = {
+            ...structuredClone(defaultState),
+            ...imported,
+            readHistory: Array.isArray(imported.readHistory) ? imported.readHistory : []
+          };
           persistState();
           loadDiaryForDate(diaryDatePicker.value);
           renderAll();
