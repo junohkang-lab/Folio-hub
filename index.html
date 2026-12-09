@@ -115,9 +115,9 @@
               <span id="ov-read-done" class="text-3xl font-bold text-stone-900">0</span>
               <span class="text-sm text-stone-500">/ <span id="ov-read-total">2</span> read today</span>
             </div>
-            <p id="ov-read-schedule" class="text-xs text-stone-500 mt-3">Daily delivery: 09:00</p>
+            <p id="ov-read-mode" class="text-xs text-stone-500 mt-3">Mode: Serendipity Curator</p>
           </div>
-          <p id="ov-read-next" class="text-xs text-stone-600 mt-4 truncate">Enter a few keywords in Reading for today's 2 texts.</p>
+          <p id="ov-read-next" class="text-xs text-stone-600 mt-4 truncate">Open Reading to draw today's 2 curated texts.</p>
         </div>
       </div>
 
@@ -269,106 +269,134 @@
 
     <!-- ==================== 4. DAILY READING LIST TAB ==================== -->
     <section id="view-reading" class="view-section hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200">
+      <!-- Minimal Curator Header (2 Primary Buttons) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-stone-200">
         <div>
           <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Daily Curated Reading</h1>
-          <p class="text-xs text-stone-500 mt-0.5">2 verified texts every day—angled by AI, grounded in newspapers, essays, archives &amp; scholarly indexes.</p>
+          <p class="text-xs text-stone-500 mt-0.5">2 open-access texts drawn across Aeon, Lit Hub, Smithsonian, Quanta, Works in Progress, Nautilus, HowStuffWorks &amp; The Guardian.</p>
         </div>
-        <div class="flex items-center gap-2.5">
-          <button id="reshuffle-reading-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs sm:text-sm font-semibold shadow-sm transition" title="Reject current picks and draw 2 different texts">
-            ↻ Reshuffle Picks
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="curate-new-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            ↻ Curate New Picks
           </button>
-          <button id="generate-reading-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-            ✦ Curate Today's 2 Texts
+          <button id="send-email-now-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs sm:text-sm font-semibold shadow-sm transition" title="Open a pre-filled email draft with today's 2 curated texts">
+            ✉ Send to Email Now
           </button>
         </div>
       </div>
 
-      <!-- Preferences Panel -->
-      <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-5">
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold text-stone-900">Curation Specifications</h2>
-          <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">2 verified pieces / day</span>
-        </div>
-
-        <!-- Row 1: Keywords + Reading Intent -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div>
-            <label for="read-subjects" class="block text-xs font-semibold text-stone-700 mb-1">Preferred Subjects (Keywords)</label>
-            <input id="read-subjects" type="text" placeholder="e.g., cognitive bias, urban design, game theory, Stoicism" value="Philosophy, Mathematics, Systems Thinking" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
-            <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
-              Enter a few loose keywords or a vague hint about areas you'd like to explore—AI translates them into angles and verifies real texts with live URLs.
-            </p>
-          </div>
-
-          <div>
-            <label for="read-intent" class="block text-xs font-semibold text-stone-700 mb-1">Reading to:</label>
-            <select id="read-intent" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
-              <option value="Gain a general understanding of the subject" selected>Gain a general understanding of the subject</option>
-              <option value="Find interesting / novel aspects of the subject">Find interesting / novel aspects of the subject</option>
-              <option value="Build knowledge on specific areas / concepts of the subject">Build knowledge on specific areas / concepts of the subject</option>
-              <option value="Discover unexpected connections to other fields">Discover unexpected connections to other fields</option>
-              <option value="Challenge my assumptions with counter-arguments">Challenge my assumptions with counter-arguments</option>
-            </select>
-            <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
-              Guides how the curator selects texts—whether broad foundational maps, surprising angles, or deep conceptual building blocks.
-            </p>
-          </div>
-        </div>
-
-        <!-- Row 2: Difficulty, Format, Time Scope, Daily Delivery -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
-          <div>
-            <label for="read-difficulty" class="block text-xs font-medium text-stone-600 mb-1">Text Difficulty</label>
-            <select id="read-difficulty" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
-              <option value="Introductory / Accessible">Introductory / Accessible</option>
-              <option value="Intermediate / Undergraduate" selected>Intermediate / Undergraduate</option>
-              <option value="Dense / Academic / Primary Source">Dense / Academic / Primary Source</option>
-            </select>
-          </div>
-          <div>
-            <label for="read-format" class="block text-xs font-medium text-stone-600 mb-1">Preferred Format</label>
-            <select id="read-format" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
-              <option value="Essays & Longform Articles" selected>Essays &amp; Longform Articles</option>
-              <option value="Academic Papers">Academic Papers</option>
-              <option value="Book Chapters & Excerpts">Book Chapters &amp; Excerpts</option>
-              <option value="Reference & Encyclopedia Overviews">Reference &amp; Encyclopedia Overviews</option>
-              <option value="Mixed Formats">Mixed Formats</option>
-            </select>
-          </div>
-          <div>
-            <label for="read-timescope" class="block text-xs font-medium text-stone-600 mb-1">Time Scope</label>
-            <select id="read-timescope" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
-              <option value="auto" selected>Smart Auto (AI + Goal Aware)</option>
-              <option value="contemporary">Contemporary (Past 6 Months)</option>
-              <option value="recent">Recent Trends (Past 2 Years)</option>
-              <option value="timeless">Timeless &amp; Foundational (All Years)</option>
-            </select>
-          </div>
-          <div>
-            <label for="read-time" class="block text-xs font-medium text-stone-600 mb-1">Daily Delivery Time</label>
-            <input id="read-time" type="time" value="09:00" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
-          </div>
-        </div>
-
-        <!-- Row 3: API Keys (Gemini + Optional Guardian) -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-100">
-          <div class="flex flex-wrap items-center gap-4 text-xs text-stone-500">
-            <label class="flex items-center gap-1.5">
-              <span>Gemini Key:</span>
-              <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-36 focus:outline-none focus:border-indigo-600" />
-            </label>
-            <label class="flex items-center gap-1.5" title="Optional free key from open-platform.theguardian.com for dedicated Guardian columns & Long Reads">
-              <span>Guardian Key <span class="text-stone-400">(optional)</span>:</span>
-              <input id="guardian-api-key" type="password" placeholder="Free Open Platform key" class="text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-40 focus:outline-none focus:border-indigo-600" />
-            </label>
-          </div>
-          <button id="save-read-prefs-btn" class="text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 px-3 py-1.5 rounded-lg">Save Preferences</button>
-        </div>
-      </div>
-
-      <!-- Reading Items List (2 Daily Pieces) -->
+      <!-- Reading Items List (2 Daily Pieces — Prominent Primary Focus) -->
       <div id="reading-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- Subtle Toggle & Hidden Drawer for Email Delivery + Custom Topic Research -->
+      <div class="pt-2">
+        <button id="toggle-research-drawer-btn" class="flex items-center gap-2 text-xs font-medium text-stone-500 hover:text-stone-900 transition">
+          <span id="drawer-caret" class="inline-block transition-transform">▸</span>
+          <span>⚙ Email Settings &amp; Targeted Topic Research</span>
+        </button>
+
+        <div id="research-drawer" class="hidden mt-3 bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-5">
+          <!-- Section A: Email & Scheduled Delivery (Schedule locked for later) -->
+          <div class="space-y-3 pb-4 border-b border-stone-100">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-700">Email Digest Settings</h3>
+              <span class="text-[11px] text-stone-400">Instant send active · Auto-schedule coming soon</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="read-email-to" class="block text-xs font-medium text-stone-600 mb-1">Recipient Email</label>
+                <input id="read-email-to" type="email" placeholder="you@example.com" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+              </div>
+              <div>
+                <label for="read-email-client" class="block text-xs font-medium text-stone-600 mb-1">Send Method</label>
+                <select id="read-email-client" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                  <option value="gmail" selected>Gmail Web Compose</option>
+                  <option value="mailto">Default Mail App (mailto:)</option>
+                </select>
+              </div>
+              <div class="opacity-60">
+                <label for="read-time" class="block text-xs font-medium text-stone-500 mb-1">Daily Auto-Send <span class="text-[10px] bg-stone-100 px-1.5 py-0.5 rounded">Locked</span></label>
+                <input id="read-time" type="time" value="09:00" disabled class="w-full text-sm bg-stone-100 border border-stone-200 rounded-lg px-3 py-2 text-stone-400 cursor-not-allowed" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B: Side Feature — Targeted Topic Research -->
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-700">Targeted Topic Research <span class="font-normal text-stone-400">(Side Tool)</span></h3>
+                <p class="text-[11px] text-stone-500 mt-0.5">Override serendipity mode to search a specific subject with custom intent, difficulty, and time horizon.</p>
+              </div>
+              <button id="run-targeted-research-btn" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+                Search Specific Topic
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div>
+                <label for="read-subjects" class="block text-xs font-medium text-stone-600 mb-1">Research Keywords</label>
+                <input id="read-subjects" type="text" placeholder="e.g., perovskite solar cells, game theory, urban design" value="Philosophy, Mathematics, Systems Thinking" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+              </div>
+              <div>
+                <label for="read-intent" class="block text-xs font-medium text-stone-600 mb-1">Reading to:</label>
+                <select id="read-intent" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                  <option value="Gain a general understanding of the subject" selected>Gain a general understanding of the subject</option>
+                  <option value="Find interesting / novel aspects of the subject">Find interesting / novel aspects of the subject</option>
+                  <option value="Build knowledge on specific areas / concepts of the subject">Build knowledge on specific areas / concepts of the subject</option>
+                  <option value="Discover unexpected connections to other fields">Discover unexpected connections to other fields</option>
+                  <option value="Challenge my assumptions with counter-arguments">Challenge my assumptions with counter-arguments</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="read-difficulty" class="block text-xs font-medium text-stone-600 mb-1">Text Difficulty</label>
+                <select id="read-difficulty" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                  <option value="Introductory / Accessible">Introductory / Accessible</option>
+                  <option value="Intermediate / Undergraduate" selected>Intermediate / Undergraduate</option>
+                  <option value="Dense / Academic / Primary Source">Dense / Academic / Primary Source</option>
+                </select>
+              </div>
+              <div>
+                <label for="read-format" class="block text-xs font-medium text-stone-600 mb-1">Preferred Format</label>
+                <select id="read-format" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                  <option value="Essays & Longform Articles" selected>Essays &amp; Longform Articles</option>
+                  <option value="Academic Papers">Academic Papers</option>
+                  <option value="Book Chapters & Excerpts">Book Chapters &amp; Excerpts</option>
+                  <option value="Reference & Encyclopedia Overviews">Reference &amp; Encyclopedia Overviews</option>
+                  <option value="Mixed Formats">Mixed Formats</option>
+                </select>
+              </div>
+              <div>
+                <label for="read-timescope" class="block text-xs font-medium text-stone-600 mb-1">Time Scope</label>
+                <select id="read-timescope" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                  <option value="auto" selected>Smart Auto (AI + Goal Aware)</option>
+                  <option value="contemporary">Contemporary (Past 6 Months)</option>
+                  <option value="recent">Recent Trends (Past 2 Years)</option>
+                  <option value="timeless">Timeless &amp; Foundational (All Years)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- API Keys -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-100">
+              <div class="flex flex-wrap items-center gap-4 text-xs text-stone-500">
+                <label class="flex items-center gap-1.5" title="Only required when using Targeted Topic Research above">
+                  <span>Gemini Key <span class="text-stone-400">(for Topic Research)</span>:</span>
+                  <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-36 focus:outline-none focus:border-indigo-600" />
+                </label>
+                <label class="flex items-center gap-1.5" title="Optional free key from open-platform.theguardian.com">
+                  <span>Guardian Key <span class="text-stone-400">(optional)</span>:</span>
+                  <input id="guardian-api-key" type="password" placeholder="Optional key" class="text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-36 focus:outline-none focus:border-indigo-600" />
+                </label>
+              </div>
+              <button id="save-read-prefs-btn" class="text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 px-3 py-1.5 rounded-lg">Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -447,7 +475,7 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // Your Firebase Configuration (Project: folio-b18a0)
+    // Firebase Configuration (Project: folio-b18a0)
     const firebaseConfig = {
       apiKey: "AIzaSyCW02PWB9gZjB5hWbLNRLzVp2jl6sO7GPs",
       authDomain: "folio-b18a0.firebaseapp.com",
@@ -473,12 +501,14 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
-    const STORAGE_KEY = "folio_hub_state_v5";
+    const STORAGE_KEY = "folio_hub_state_v6";
     const defaultState = {
       dailyGoal: 120,
       sessions: [],
       diary: {},
       readingPrefs: {
+        emailTo: "",
+        emailClient: "gmail",
         subjects: "Philosophy, Mathematics, Systems Thinking",
         intent: "Gain a general understanding of the subject",
         difficulty: "Intermediate / Undergraduate",
@@ -486,17 +516,16 @@
         timeScope: "auto",
         time: "09:00"
       },
-      rejectedTitles: [],
+      seenTitles: [],
       readingList: [
         {
           id: "sample-1",
           title: "The Use of Knowledge in Society",
           author: "F. A. Hayek",
           venue: "American Economic Review (1945)",
-          format: "Essay / Paper",
-          timeScopeLabel: "Timeless",
-          difficulty: "Intermediate",
-          whyPicked: "Builds a clear mental model of how decentralized systems coordinate information without central control.",
+          format: "Essay",
+          timeScopeLabel: "",
+          whyPicked: "",
           summary: "Explores how dispersed local knowledge is communicated across society through price signals rather than a single planner.",
           directUrl: "https://www.econlib.org/library/Essays/hykKnw.html",
           isOpenAccess: true,
@@ -509,14 +538,13 @@
           title: "Thinking in Systems: A Primer",
           author: "Donella H. Meadows",
           venue: "Chelsea Green Publishing",
-          format: "Book",
-          timeScopeLabel: "Timeless",
-          difficulty: "Introductory",
-          whyPicked: "Provides the foundational vocabulary of stocks, flows, and feedback loops for studying complex systems.",
+          format: "Book Excerpt",
+          timeScopeLabel: "",
+          whyPicked: "",
           summary: "Introduces how simple feedback mechanisms govern behavior across ecology, economics, and everyday habits.",
           directUrl: "https://doi.org/10.5822/978-1-61091-432-1",
           isOpenAccess: false,
-          accessNote: "Publisher DOI landing page (subscription/purchase may be required)",
+          accessNote: "Publisher DOI landing page",
           completed: false,
           notes: ""
         }
@@ -529,12 +557,13 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("folio_hub_state_v5");
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
         return {
           ...structuredClone(defaultState),
           ...parsed,
+          seenTitles: parsed.seenTitles || parsed.rejectedTitles || [],
           readingPrefs: { ...defaultState.readingPrefs, ...(parsed.readingPrefs || {}) }
         };
       } catch {
@@ -773,44 +802,16 @@
       return streak;
     }
 
-    // ==================== ROLLING DATE WINDOW CALCULATOR ====================
-    function getRollingWindow(scope) {
-      const now = new Date();
-      const cutoff = new Date(now);
-      if (scope === "contemporary") {
-        cutoff.setMonth(cutoff.getMonth() - 6);
-        const isoDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
-        const gdeltStamp = `${cutoff.getFullYear()}${String(cutoff.getMonth() + 1).padStart(2, "0")}${String(cutoff.getDate()).padStart(2, "0")}000000`;
-        return {
-          scope: "contemporary",
-          label: "Past 6 Mos",
-          isoDate,
-          gdeltStamp,
-          unixSeconds: Math.floor(cutoff.getTime() / 1000)
-        };
-      }
-      if (scope === "recent") {
-        cutoff.setFullYear(cutoff.getFullYear() - 2);
-        const isoDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
-        const gdeltStamp = `${cutoff.getFullYear()}${String(cutoff.getMonth() + 1).padStart(2, "0")}${String(cutoff.getDate()).padStart(2, "0")}000000`;
-        return {
-          scope: "recent",
-          label: "Past 2 Yrs",
-          isoDate,
-          gdeltStamp,
-          unixSeconds: Math.floor(cutoff.getTime() / 1000)
-        };
-      }
-      return {
-        scope: "timeless",
-        label: "Timeless",
-        isoDate: null,
-        gdeltStamp: null,
-        unixSeconds: null
-      };
-    }
+    // ==================== DRAWER TOGGLE & SETTINGS ====================
+    const drawerBtn = document.getElementById("toggle-research-drawer-btn");
+    const drawerPanel = document.getElementById("research-drawer");
+    const drawerCaret = document.getElementById("drawer-caret");
 
-    // ==================== VERIFIED CURATION ENGINE (GUARDIAN + GDELT + ALGOLIA + ARCHIVE.ORG + OPENALEX + SCOPED WIKI) ====================
+    drawerBtn.addEventListener("click", () => {
+      const isHidden = drawerPanel.classList.toggle("hidden");
+      drawerCaret.style.transform = isHidden ? "rotate(0deg)" : "rotate(90deg)";
+    });
+
     const apiKeyInput = document.getElementById("gemini-api-key");
     const guardianKeyInput = document.getElementById("guardian-api-key");
     apiKeyInput.value = localStorage.getItem("folio_gemini_api_key") || "";
@@ -818,6 +819,8 @@
 
     function readCurrentPrefsFromUI() {
       return {
+        emailTo: document.getElementById("read-email-to").value.trim(),
+        emailClient: document.getElementById("read-email-client").value || "gmail",
         subjects: document.getElementById("read-subjects").value.trim() || "General Humanities & Sciences",
         intent: document.getElementById("read-intent").value,
         difficulty: document.getElementById("read-difficulty").value,
@@ -833,13 +836,335 @@
       localStorage.setItem("folio_guardian_api_key", guardianKeyInput.value.trim());
       persistState();
       renderAll();
-      alert("Daily reading preferences saved.");
+      alert("Settings saved.");
     });
 
+    // ==================== SEND CURATED LIST TO EMAIL NOW ====================
+    document.getElementById("send-email-now-btn").addEventListener("click", () => {
+      if (!state.readingList.length) {
+        alert("No curated texts to send yet. Click 'Curate New Picks' first.");
+        return;
+      }
+
+      const prefs = readCurrentPrefsFromUI();
+      state.readingPrefs = prefs;
+      persistState();
+
+      const recipient = prefs.emailTo || currentUser?.email || "";
+      const dateHeading = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      const subject = `Folio Daily Reading — ${dateHeading}`;
+
+      const bodyLines = [
+        `Today's Curated Reading (${dateHeading})`,
+        `========================================`,
+        ``
+      ];
+
+      state.readingList.forEach((item, idx) => {
+        bodyLines.push(`${idx + 1}. ${item.title}`);
+        bodyLines.push(`   By ${item.author}${item.venue ? ` · ${item.venue}` : ""}`);
+        if (item.whyPicked) {
+          bodyLines.push(`   Angle: ${item.whyPicked}`);
+        }
+        bodyLines.push(`   ${item.summary}`);
+        if (item.directUrl) {
+          bodyLines.push(`   Read: ${item.directUrl}`);
+        }
+        bodyLines.push(``);
+      });
+
+      const body = bodyLines.join("\n");
+
+      if (prefs.emailClient === "gmail") {
+        const gmailUrl = new URL("https://mail.google.com/mail/");
+        gmailUrl.searchParams.set("view", "cm");
+        gmailUrl.searchParams.set("fs", "1");
+        if (recipient) gmailUrl.searchParams.set("to", recipient);
+        gmailUrl.searchParams.set("su", subject);
+        gmailUrl.searchParams.set("body", body);
+        window.open(gmailUrl.toString(), "_blank", "noopener,noreferrer");
+      } else {
+        const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailtoUrl;
+      }
+    });
+
+    // ==================== SHARED HELPERS ====================
     function stripHtmlTags(html) {
       const tmp = document.createElement("div");
       tmp.innerHTML = html || "";
       return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+    }
+
+    function truncateText(text, maxLen = 250) {
+      const clean = stripHtmlTags(text);
+      if (!clean) return "";
+      return clean.length > maxLen ? clean.slice(0, maxLen - 3) + "..." : clean;
+    }
+
+    function recordSeenTitles(items) {
+      const titles = items.map(r => r.title).filter(Boolean);
+      state.seenTitles = [...new Set([...(state.seenTitles || []), ...titles])].slice(-80);
+    }
+
+    // ==================== 1. PURE SERENDIPITY CURATOR (DEFAULT — ZERO API KEYS, NO AI TASTE FILTER) ====================
+    const CURATED_PUBLICATIONS = [
+      {
+        id: "aeon",
+        name: "Aeon",
+        format: "Essay",
+        rssUrl: "https://aeon.co/feed.rss",
+        fallbackDomain: "aeon.co"
+      },
+      {
+        id: "lithub",
+        name: "Lit Hub · News & Culture",
+        format: "News & Culture",
+        rssUrl: "https://lithub.com/category/news-and-culture/feed/",
+        fallbackDomain: "lithub.com"
+      },
+      {
+        id: "smithsonian",
+        name: "Smithsonian Magazine",
+        format: "Feature Article",
+        rssUrl: "https://www.smithsonianmag.com/rss/latest_articles/",
+        fallbackDomain: "smithsonianmag.com"
+      },
+      {
+        id: "quanta",
+        name: "Quanta Magazine",
+        format: "Science & Math Feature",
+        rssUrl: "https://api.quantamagazine.org/feed/",
+        fallbackDomain: "quantamagazine.org"
+      },
+      {
+        id: "worksinprogress",
+        name: "Works in Progress",
+        format: "Longform Essay",
+        rssUrl: "https://worksinprogress.co/feed/",
+        fallbackDomain: "worksinprogress.co"
+      },
+      {
+        id: "nautilus",
+        name: "Nautilus",
+        format: "Science & Culture Essay",
+        rssUrl: "https://nautil.us/feed/",
+        fallbackDomain: "nautil.us"
+      },
+      {
+        id: "guardian-longread",
+        name: "The Guardian · The Long Read",
+        format: "Longform Report",
+        rssUrl: "https://www.theguardian.com/news/series/the-long-read/rss",
+        fallbackDomain: "theguardian.com"
+      },
+      {
+        id: "howstuffworks",
+        name: "HowStuffWorks",
+        format: "Explainer",
+        rssUrl: "https://feeds.howstuffworks.com/DailyStuff",
+        fallbackDomain: "howstuffworks.com"
+      }
+    ];
+
+    async function fetchPublicationFeed(pub) {
+      // Primary: RSS-to-JSON live editorial feed
+      try {
+        const apiUrl = new URL("https://api.rss2json.com/v1/api.json");
+        apiUrl.searchParams.set("rss_url", pub.rssUrl);
+        const res = await fetch(apiUrl.toString());
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === "ok" && Array.isArray(data.items) && data.items.length) {
+            return data.items
+              .filter(it => it.title && it.link && /^https?:\/\//i.test(it.link))
+              .map(it => {
+                const pubDate = it.pubDate
+                  ? new Date(it.pubDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                  : "";
+                const excerpt = truncateText(it.description || it.content, 240);
+                return {
+                  sourceId: pub.id,
+                  title: stripHtmlTags(it.title),
+                  author: it.author ? stripHtmlTags(it.author) : pub.name,
+                  venue: `${pub.name}${pubDate ? ` (${pubDate})` : ""}`,
+                  format: pub.format,
+                  timeScopeLabel: "",
+                  whyPicked: "",
+                  summary: excerpt || `Published in ${pub.name}. Click below to read the full piece.`,
+                  directUrl: it.link,
+                  isOpenAccess: true,
+                  accessNote: `Open-access article (${pub.name})`
+                };
+              });
+          }
+        }
+      } catch {}
+
+      // Secondary: Domain-scoped query via Algolia / HN if RSS feed is temporarily throttled
+      try {
+        const url = new URL("https://hn.algolia.com/api/v1/search");
+        url.searchParams.set("query", pub.fallbackDomain);
+        url.searchParams.set("restrictSearchableAttributes", "url");
+        url.searchParams.set("tags", "story");
+        url.searchParams.set("hitsPerPage", "12");
+        const res = await fetch(url.toString());
+        if (res.ok) {
+          const data = await res.json();
+          const hits = data?.hits || [];
+          return hits
+            .filter(h => h.title && h.url && h.url.includes(pub.fallbackDomain))
+            .map(h => {
+              const pubDate = h.created_at
+                ? new Date(h.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })
+                : "";
+              return {
+                sourceId: pub.id,
+                title: h.title.trim(),
+                author: pub.name,
+                venue: `${pub.name}${pubDate ? ` (${pubDate})` : ""}`,
+                format: pub.format,
+                timeScopeLabel: "",
+                whyPicked: "",
+                summary: `Published in ${pub.name}. Click below to read the original article.`,
+                directUrl: h.url,
+                isOpenAccess: true,
+                accessNote: `Verified article (${pub.name})`
+              };
+            });
+        }
+      } catch {}
+
+      return [];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    async function curateSerendipityTexts() {
+      const btn = document.getElementById("curate-new-btn");
+      btn.disabled = true;
+      btn.textContent = "Drawing 2 Picks...";
+
+      try {
+        if (state.readingList.length) {
+          recordSeenTitles(state.readingList);
+        }
+
+        const seenSet = new Set((state.seenTitles || []).map(t => t.toLowerCase()));
+        // Shuffle all 8 publications and query 4 of them in parallel so each draw samples fresh desks
+        const selectedPubs = shuffleArray(CURATED_PUBLICATIONS).slice(0, 4);
+        const feedBatches = await Promise.all(selectedPubs.map(pub => fetchPublicationFeed(pub)));
+
+        const picks = [];
+        const usedSources = new Set();
+
+        for (const batch of shuffleArray(feedBatches)) {
+          if (picks.length >= 2) break;
+          const unseen = batch.filter(item => !seenSet.has(item.title.toLowerCase()) && !usedSources.has(item.sourceId));
+          const pool = unseen.length ? unseen : batch.filter(item => !usedSources.has(item.sourceId));
+          if (pool.length) {
+            const chosen = pool[Math.floor(Math.random() * Math.min(pool.length, 6))];
+            usedSources.add(chosen.sourceId);
+            picks.push({
+              id: `cur-${Date.now()}-${picks.length}`,
+              title: chosen.title,
+              author: chosen.author,
+              venue: chosen.venue,
+              format: chosen.format,
+              timeScopeLabel: "",
+              whyPicked: "",
+              summary: chosen.summary,
+              directUrl: chosen.directUrl,
+              isOpenAccess: true,
+              accessNote: chosen.accessNote,
+              completed: false,
+              notes: ""
+            });
+          }
+        }
+
+        // If fewer than 2 publications responded, query the remaining 4 publications
+        if (picks.length < 2) {
+          const remainingPubs = CURATED_PUBLICATIONS.filter(p => !selectedPubs.some(s => s.id === p.id));
+          const extraBatches = await Promise.all(remainingPubs.map(pub => fetchPublicationFeed(pub)));
+          for (const batch of shuffleArray(extraBatches)) {
+            if (picks.length >= 2) break;
+            const unseen = batch.filter(item => !seenSet.has(item.title.toLowerCase()) && !usedSources.has(item.sourceId));
+            const pool = unseen.length ? unseen : batch.filter(item => !usedSources.has(item.sourceId));
+            if (pool.length) {
+              const chosen = pool[Math.floor(Math.random() * Math.min(pool.length, 6))];
+              usedSources.add(chosen.sourceId);
+              picks.push({
+                id: `cur-${Date.now()}-${picks.length}`,
+                title: chosen.title,
+                author: chosen.author,
+                venue: chosen.venue,
+                format: chosen.format,
+                timeScopeLabel: "",
+                whyPicked: "",
+                summary: chosen.summary,
+                directUrl: chosen.directUrl,
+                isOpenAccess: true,
+                accessNote: chosen.accessNote,
+                completed: false,
+                notes: ""
+              });
+            }
+          }
+        }
+
+        if (!picks.length) {
+          throw new Error("Could not reach the publication feeds right now. Check your network connection and try again.");
+        }
+
+        recordSeenTitles(picks);
+        state.readingList = picks;
+        persistState();
+        renderAll();
+      } catch (err) {
+        alert(`Curation failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Curate New Picks";
+      }
+    }
+
+    document.getElementById("curate-new-btn").addEventListener("click", curateSerendipityTexts);
+
+    // ==================== 2. SIDE FEATURE: TARGETED TOPIC RESEARCH ====================
+    function getRollingWindow(scope) {
+      const now = new Date();
+      const cutoff = new Date(now);
+      if (scope === "contemporary") {
+        cutoff.setMonth(cutoff.getMonth() - 6);
+        const isoDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+        const gdeltStamp = `${cutoff.getFullYear()}${String(cutoff.getMonth() + 1).padStart(2, "0")}${String(cutoff.getDate()).padStart(2, "0")}000000`;
+        return { scope: "contemporary", label: "Past 6 Mos", isoDate, gdeltStamp, unixSeconds: Math.floor(cutoff.getTime() / 1000) };
+      }
+      if (scope === "recent") {
+        cutoff.setFullYear(cutoff.getFullYear() - 2);
+        const isoDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+        const gdeltStamp = `${cutoff.getFullYear()}${String(cutoff.getMonth() + 1).padStart(2, "0")}${String(cutoff.getDate()).padStart(2, "0")}000000`;
+        return { scope: "recent", label: "Past 2 Yrs", isoDate, gdeltStamp, unixSeconds: Math.floor(cutoff.getTime() / 1000) };
+      }
+      return { scope: "timeless", label: "Timeless", isoDate: null, gdeltStamp: null, unixSeconds: null };
+    }
+
+    function simplifyKeywords(query, maxWords = 2) {
+      return String(query || "")
+        .replace(/[^\w\s-]/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(w => w.length > 2)
+        .slice(0, maxWords)
+        .join(" ");
     }
 
     function reconstructAbstract(invertedIndex) {
@@ -854,18 +1179,7 @@
       return full.length > 260 ? full.slice(0, 257) + "..." : full;
     }
 
-    function simplifyKeywords(query, maxWords = 2) {
-      return String(query || "")
-        .replace(/[^\w\s-]/g, " ")
-        .trim()
-        .split(/\s+/)
-        .filter(w => w.length > 2)
-        .slice(0, maxWords)
-        .join(" ");
-    }
-
-    // 1. The Guardian Open Platform (uses user's free personal Guardian key when provided)
-    async function searchGuardianJournalism(query, isReshuffle = false, windowInfo = null) {
+    async function searchGuardianJournalism(query, windowInfo = null) {
       const gKey = guardianKeyInput.value.trim();
       if (!gKey) return [];
       try {
@@ -873,20 +1187,14 @@
         url.searchParams.set("q", query);
         url.searchParams.set("api-key", gKey);
         url.searchParams.set("show-fields", "trailText,byline");
-        url.searchParams.set("order-by", windowInfo?.isoDate || isReshuffle ? "newest" : "relevance");
+        url.searchParams.set("order-by", windowInfo?.isoDate ? "newest" : "relevance");
         url.searchParams.set("page-size", "10");
-        if (windowInfo?.isoDate) {
-          url.searchParams.set("from-date", windowInfo.isoDate);
-        }
-        if (isReshuffle) {
-          url.searchParams.set("page", String(Math.floor(Math.random() * 2) + 1));
-        }
+        if (windowInfo?.isoDate) url.searchParams.set("from-date", windowInfo.isoDate);
 
         const res = await fetch(url.toString());
         if (!res.ok) return [];
         const data = await res.json();
-        const results = data?.response?.results || [];
-        return results
+        return (data?.response?.results || [])
           .filter(r => r.webTitle && r.webUrl && r.type === "article")
           .map(r => {
             const pubDate = r.webPublicationDate ? new Date(r.webPublicationDate).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
@@ -907,43 +1215,34 @@
       }
     }
 
-    // 2. GDELT Global News & Opinion Columns Index (keyless, CORS-enabled, excludes hard paywalls)
-    async function searchGdeltNewsAndColumns(query, isReshuffle = false, windowInfo = null) {
+    async function searchGdeltNewsAndColumns(query, windowInfo = null) {
       try {
         const cleanQ = simplifyKeywords(query, 3) || query;
-        const paywalledDomains = ["nytimes.com", "wsj.com", "ft.com", "economist.com", "bloomberg.com", "washingtonpost.com"];
-        const exclusions = paywalledDomains.map(d => `-domain:${d}`).join(" ");
-        const fullQuery = `(${cleanQ}) sourcelang:english ${exclusions}`;
-
+        const paywalled = ["nytimes.com", "wsj.com", "ft.com", "economist.com", "bloomberg.com", "washingtonpost.com"];
+        const exclusions = paywalled.map(d => `-domain:${d}`).join(" ");
         const url = new URL("https://api.gdeltproject.org/api/v2/doc/doc");
-        url.searchParams.set("query", fullQuery);
+        url.searchParams.set("query", `(${cleanQ}) sourcelang:english ${exclusions}`);
         url.searchParams.set("mode", "artlist");
         url.searchParams.set("format", "json");
         url.searchParams.set("maxrecords", "15");
-        url.searchParams.set("sort", isReshuffle ? "datedesc" : "hybridrel");
-        if (windowInfo?.gdeltStamp) {
-          url.searchParams.set("startdatetime", windowInfo.gdeltStamp);
-        }
+        url.searchParams.set("sort", "hybridrel");
+        if (windowInfo?.gdeltStamp) url.searchParams.set("startdatetime", windowInfo.gdeltStamp);
 
         const res = await fetch(url.toString());
         if (!res.ok) return [];
         const data = await res.json();
-        const articles = Array.isArray(data?.articles) ? data.articles : [];
-
-        return articles
+        return (data?.articles || [])
           .filter(a => a.title && a.url && /^https?:\/\//i.test(a.url))
           .map(a => {
             const domain = (a.domain || "").replace(/^www\./, "") || "News Outlet";
             const rawDate = a.seendate || "";
-            const formattedDate = rawDate.length >= 8
-              ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
-              : "";
+            const formattedDate = rawDate.length >= 8 ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}` : "";
             return {
               title: a.title.trim(),
               author: domain,
               venue: `${domain}${formattedDate ? ` (${formattedDate})` : ""}`,
               format: "Newspaper / Column",
-              summary: `Journalistic report and commentary published by ${domain}. Click below to read the full article on the publisher's site.`,
+              summary: `Journalistic report and commentary published by ${domain}. Click below to read the full article.`,
               directUrl: a.url,
               isOpenAccess: true,
               accessNote: `Verified press article (${domain})`
@@ -954,57 +1253,34 @@
       }
     }
 
-    // 3. Magazine Essays, Independent Columns & Deep-Dive Reports (Algolia / HN Curated Longform)
-    async function searchMagazineLongform(query, isReshuffle = false, windowInfo = null) {
+    async function searchMagazineLongform(query, windowInfo = null) {
       try {
         const shortQ = simplifyKeywords(query, 2) || query;
-        const endpoint = windowInfo?.unixSeconds
-          ? "https://hn.algolia.com/api/v1/search_by_date"
-          : "https://hn.algolia.com/api/v1/search";
+        const endpoint = windowInfo?.unixSeconds ? "https://hn.algolia.com/api/v1/search_by_date" : "https://hn.algolia.com/api/v1/search";
         const url = new URL(endpoint);
         url.searchParams.set("query", shortQ);
         url.searchParams.set("tags", "story");
-
         const filters = ["points>5"];
-        if (windowInfo?.unixSeconds) {
-          filters.push(`created_at_i>${windowInfo.unixSeconds}`);
-        }
+        if (windowInfo?.unixSeconds) filters.push(`created_at_i>${windowInfo.unixSeconds}`);
         url.searchParams.set("numericFilters", filters.join(","));
         url.searchParams.set("hitsPerPage", "20");
-        if (isReshuffle) {
-          url.searchParams.set("page", String(Math.floor(Math.random() * 2) + 1));
-        }
 
         const res = await fetch(url.toString());
         if (!res.ok) return [];
         const data = await res.json();
-        const hits = data?.hits || [];
-
-        const blockedDomains = [
-          "github.com", "youtube.com", "youtu.be", "twitter.com", "x.com",
-          "reddit.com", "news.ycombinator.com", "arxiv.org", "wikipedia.org",
-          "nytimes.com", "wsj.com", "ft.com", "economist.com", "bloomberg.com"
-        ];
-
-        return hits
-          .filter(h => {
-            if (!h.title || !h.url || !/^https?:\/\//i.test(h.url)) return false;
-            const lowerUrl = h.url.toLowerCase();
-            if (lowerUrl.endsWith(".pdf")) return false;
-            return !blockedDomains.some(d => lowerUrl.includes(d));
-          })
+        const blocked = ["github.com", "youtube.com", "youtu.be", "twitter.com", "x.com", "reddit.com", "news.ycombinator.com", "arxiv.org", "wikipedia.org", "nytimes.com", "wsj.com", "ft.com", "economist.com", "bloomberg.com"];
+        return (data?.hits || [])
+          .filter(h => h.title && h.url && /^https?:\/\//i.test(h.url) && !h.url.toLowerCase().endsWith(".pdf") && !blocked.some(d => h.url.toLowerCase().includes(d)))
           .map(h => {
             let domain = "Web Publication";
-            try {
-              domain = new URL(h.url).hostname.replace(/^www\./, "");
-            } catch {}
+            try { domain = new URL(h.url).hostname.replace(/^www\./, ""); } catch {}
             const pubDate = h.created_at ? new Date(h.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
             return {
               title: h.title.trim(),
               author: `Published on ${domain}`,
               venue: `${domain}${pubDate ? ` (${pubDate})` : ""}`,
               format: "Essay / Longform",
-              summary: `Curated longform essay and commentary from ${domain} (${h.points || 0} reader endorsements). Click below to read the full piece.`,
+              summary: `Curated longform essay and commentary from ${domain}. Click below to read the full piece.`,
               directUrl: h.url,
               isOpenAccess: true,
               accessNote: `Verified external essay (${domain})`
@@ -1015,35 +1291,31 @@
       }
     }
 
-    // 4. Internet Archive Texts, Historical Periodicals & Classic Essays (archive.org)
-    async function searchInternetArchiveEssays(query, isReshuffle = false) {
+    async function searchInternetArchiveEssays(query) {
       try {
         const cleanQ = simplifyKeywords(query, 3) || query;
         const url = new URL("https://archive.org/advancedsearch.php");
         url.searchParams.set("q", `(${cleanQ}) AND mediatype:(texts) AND language:(eng)`);
-        url.searchParams.set("fl[]", "identifier,title,creator,year,description,publisher");
-        url.searchParams.set("sort[]", isReshuffle ? "week desc" : "downloads desc");
+        url.searchParams.set("fl[]", "identifier,title,creator,year,description");
+        url.searchParams.set("sort[]", "downloads desc");
         url.searchParams.set("rows", "10");
-        url.searchParams.set("page", isReshuffle ? String(Math.floor(Math.random() * 2) + 1) : "1");
         url.searchParams.set("output", "json");
 
         const res = await fetch(url.toString());
         if (!res.ok) return [];
         const data = await res.json();
-        const docs = data?.response?.docs || [];
-
-        return docs
+        return (data?.response?.docs || [])
           .filter(d => d.identifier && d.title)
           .map(d => {
             const creator = Array.isArray(d.creator) ? d.creator.join(", ") : (d.creator || "Internet Archive Collection");
             const desc = Array.isArray(d.description) ? d.description[0] : (d.description || "");
-            const cleanDesc = stripHtmlTags(desc);
+            const cleanDesc = truncateText(desc, 240);
             return {
               title: String(d.title).trim(),
               author: creator,
               venue: `Internet Archive${d.year ? ` (${d.year})` : ""}`,
-              format: "Archival Essay / Text",
-              summary: cleanDesc ? (cleanDesc.length > 240 ? cleanDesc.slice(0, 237) + "..." : cleanDesc) : "Digitized text preserved in the Internet Archive. Open the verified link to read online.",
+              format: "Archival Text",
+              summary: cleanDesc || "Digitized text preserved in the Internet Archive.",
               directUrl: `https://archive.org/details/${encodeURIComponent(d.identifier)}`,
               isOpenAccess: true,
               accessNote: "Verified open-access Internet Archive text"
@@ -1054,15 +1326,13 @@
       }
     }
 
-    // 5. Encyclopedic Reference Overviews (Wikimedia — explicitly requested OR scoped safety net for Timeless foundational goals)
-    async function searchWikimediaEssays(query, isReshuffle = false) {
+    async function searchWikimediaEssays(query) {
       try {
         const url = new URL("https://en.wikipedia.org/w/api.php");
         url.searchParams.set("action", "query");
         url.searchParams.set("generator", "search");
         url.searchParams.set("gsrsearch", query);
         url.searchParams.set("gsrlimit", "6");
-        url.searchParams.set("gsroffset", isReshuffle ? String(Math.floor(Math.random() * 6)) : "0");
         url.searchParams.set("prop", "extracts|info");
         url.searchParams.set("exintro", "1");
         url.searchParams.set("explaintext", "1");
@@ -1080,7 +1350,7 @@
           author: "Wikipedia Reference",
           venue: "Wikimedia Encyclopedia Overview",
           format: "Reference Overview",
-          summary: p.extract || "Open the verified link below to read the full overview and bibliography.",
+          summary: p.extract || "Open the verified link below to read the full overview.",
           directUrl: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
           isOpenAccess: true,
           accessNote: "Verified open-access encyclopedia overview"
@@ -1090,13 +1360,8 @@
       }
     }
 
-    // 6. Scholarly Papers & Books (OpenAlex)
-    async function searchOpenAlexWorks(query, preferOpenAccess = true, isReshuffle = false, formatFilter = "", windowInfo = null) {
-      const sortParam = windowInfo?.isoDate
-        ? (isReshuffle ? "publication_date:desc" : "relevance_score:desc")
-        : (isReshuffle ? "relevance_score:desc" : "cited_by_count:desc");
-      const page = isReshuffle ? Math.floor(Math.random() * 2) + 1 : 1;
-
+    async function searchOpenAlexWorks(query, preferOpenAccess = true, formatFilter = "", windowInfo = null) {
+      const sortParam = windowInfo?.isoDate ? "relevance_score:desc" : "cited_by_count:desc";
       const filterParts = [];
       if (preferOpenAccess) filterParts.push("is_oa:true");
       if (formatFilter) filterParts.push(formatFilter);
@@ -1107,7 +1372,6 @@
       if (filterParts.length) url.searchParams.set("filter", filterParts.join(","));
       url.searchParams.set("sort", sortParam);
       url.searchParams.set("per-page", "8");
-      url.searchParams.set("page", String(page));
 
       const res = await fetch(url.toString());
       if (!res.ok) return [];
@@ -1122,15 +1386,9 @@
       const primaryLanding = work?.primary_location?.landing_page_url;
       const doiUrl = work?.doi;
 
-      if (bestPdf && /^https?:\/\//i.test(bestPdf)) {
-        return { url: bestPdf, isOpenAccess: true, note: "Verified open-access PDF" };
-      }
-      if (oaUrl && /^https?:\/\//i.test(oaUrl)) {
-        return { url: oaUrl, isOpenAccess: true, note: "Verified open-access full text" };
-      }
-      if (bestLanding && /^https?:\/\//i.test(bestLanding)) {
-        return { url: bestLanding, isOpenAccess: true, note: "Verified open-access landing page" };
-      }
+      if (bestPdf && /^https?:\/\//i.test(bestPdf)) return { url: bestPdf, isOpenAccess: true, note: "Verified open-access PDF" };
+      if (oaUrl && /^https?:\/\//i.test(oaUrl)) return { url: oaUrl, isOpenAccess: true, note: "Verified open-access full text" };
+      if (bestLanding && /^https?:\/\//i.test(bestLanding)) return { url: bestLanding, isOpenAccess: true, note: "Verified open-access landing page" };
       if (primaryLanding && /^https?:\/\//i.test(primaryLanding)) {
         return {
           url: primaryLanding,
@@ -1139,37 +1397,26 @@
         };
       }
       if (doiUrl && /^https?:\/\//i.test(doiUrl)) {
-        return {
-          url: doiUrl,
-          isOpenAccess: Boolean(work?.open_access?.is_oa),
-          note: "Verified DOI link (publisher access rules apply)"
-        };
+        return { url: doiUrl, isOpenAccess: Boolean(work?.open_access?.is_oa), note: "Verified DOI link (publisher access rules apply)" };
       }
       return { url: "", isOpenAccess: false, note: "No direct URL indexed in OpenAlex for this record." };
     }
 
-    async function curateDailyTexts(isReshuffle = false) {
-      const genBtn = document.getElementById("generate-reading-btn");
-      const reshuffleBtn = document.getElementById("reshuffle-reading-btn");
+    async function runTargetedTopicResearch() {
+      const btn = document.getElementById("run-targeted-research-btn");
       const key = apiKeyInput.value.trim();
 
       state.readingPrefs = readCurrentPrefsFromUI();
       const prefs = state.readingPrefs;
 
       if (!key) {
-        alert("Enter your Google Gemini API key in the Curation Specifications box first.");
+        alert("Enter your Google Gemini API key inside this drawer to use Targeted Topic Research.");
         apiKeyInput.focus();
         return;
       }
 
-      if (isReshuffle && state.readingList.length) {
-        const currentTitles = state.readingList.map(r => r.title);
-        state.rejectedTitles = [...new Set([...(state.rejectedTitles || []), ...currentTitles])].slice(-40);
-      }
-
-      genBtn.disabled = true;
-      reshuffleBtn.disabled = true;
-      genBtn.textContent = isReshuffle ? "Reshuffling..." : "Discovering...";
+      btn.disabled = true;
+      btn.textContent = "Searching Topic...";
 
       try {
         const isEssayMode = prefs.format === "Essays & Longform Articles";
@@ -1177,52 +1424,35 @@
         const isReferenceMode = prefs.format === "Reference & Encyclopedia Overviews";
         const isMixedMode = prefs.format === "Mixed Formats";
 
-        const formatGuidance = isEssayMode
-          ? "Focus on journalistic angles, cultural/technological implications, big-picture synthesis, and accessible topics suitable for newspaper columns, magazine features, and essays—avoid narrow lab-experiment jargon."
-          : isBookMode
-          ? "Focus on foundational books, textbooks, monographs, and survey chapters."
-          : isReferenceMode
-          ? "Focus on core conceptual topics, historical overviews, and canonical frameworks."
-          : "Focus on high-signal scholarly papers, reviews, or foundational studies.";
-
         const timeScopeGuidance = prefs.timeScope === "auto"
-          ? `For each of the 2 picks, classify "timeScope" as "contemporary" (for fast-moving fields, recent breakthroughs, current trends, or novel developments where works older than 6 months feel stale), "recent" (for evolving discussions over the past 2 years), or "timeless" (for foundational math, classic theory, or historical/conceptual bedrock). You may assign different timeScopes to Pick 1 and Pick 2 if helpful (e.g., 1 timeless foundation + 1 contemporary advance).`
-          : `The user manually locked Time Scope to "${prefs.timeScope}". Set "timeScope" to "${prefs.timeScope}" for both objects and tailor your search keywords to match that timeframe.`;
+          ? `Classify "timeScope" as "contemporary" (past 6 months for fast-moving developments), "recent" (past 2 years), or "timeless" (foundational theory/history).`
+          : `Lock "timeScope" to "${prefs.timeScope}".`;
 
-        const prompt = `Today's date is ${todayStr()}. You are a research curator helping a reader explore "${prefs.subjects}" with the goal: "${prefs.intent}".
-Difficulty level: ${prefs.difficulty}. Preferred format: ${prefs.format}.
-${formatGuidance}
+        const prompt = `Today's date is ${todayStr()}. Help a reader research "${prefs.subjects}" with the goal: "${prefs.intent}".
+Difficulty: ${prefs.difficulty}. Format: ${prefs.format}.
 ${timeScopeGuidance}
-${isReshuffle ? "The reader clicked Reshuffle—pick two fresh, unexpected sub-angles or interdisciplinary bridges they haven't seen yet." : ""}
-
-Generate 2 distinct search queries (2 to 3 crisp, common keywords each—no quotes, punctuation, or boolean operators) to retrieve real texts matching this reading goal.
-
+Generate 2 distinct search queries (2 to 3 crisp keywords each, no punctuation or boolean operators).
 Return ONLY a valid JSON array of 2 objects with keys:
-- "searchQuery": 2-3 concise search keywords
-- "timeScope": one of "contemporary", "recent", or "timeless"
-- "angleExplanation": 1 concise sentence explaining why this angle fulfills "${prefs.intent}"`;
+- "searchQuery": 2-3 concise keywords
+- "timeScope": "contemporary", "recent", or "timeless"
+- "angleExplanation": 1 concise sentence explaining how this angle fits "${prefs.intent}"`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: isReshuffle ? 0.95 : 0.7
-            }
+            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
           })
         });
 
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || `HTTP ${res.status} error from Gemini API`);
-        }
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status} error from Gemini API`);
 
         const rawText = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
         const angles = JSON.parse(rawText);
 
-        const rejectedSet = new Set((state.rejectedTitles || []).map(t => t.toLowerCase()));
+        const seenSet = new Set((state.seenTitles || []).map(t => t.toLowerCase()));
         const pickedTitles = new Set();
         const verifiedPicks = [];
         let wikiUsedCount = 0;
@@ -1240,13 +1470,9 @@ Return ONLY a valid JSON array of 2 objects with keys:
           let windowInfo = getRollingWindow(resolvedScopeKey);
           let fallbackApplied = false;
 
-          // Explicit Encyclopedia & Reference Overviews mode
           if (isReferenceMode) {
-            const wikiItems = await searchWikimediaEssays(q, isReshuffle);
-            const chosenWiki = wikiItems.find(item => {
-              const lower = item.title.toLowerCase();
-              return !rejectedSet.has(lower) && !pickedTitles.has(lower);
-            });
+            const wikiItems = await searchWikimediaEssays(q);
+            const chosenWiki = wikiItems.find(item => !seenSet.has(item.title.toLowerCase()) && !pickedTitles.has(item.title.toLowerCase()));
             if (chosenWiki) {
               pickedTitles.add(chosenWiki.title.toLowerCase());
               verifiedPicks.push({
@@ -1256,8 +1482,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
                 venue: chosenWiki.venue,
                 format: chosenWiki.format,
                 timeScopeLabel: "Timeless",
-                difficulty: prefs.difficulty,
-                whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+                whyPicked: angle.angleExplanation || "",
                 summary: chosenWiki.summary,
                 directUrl: chosenWiki.directUrl,
                 isOpenAccess: true,
@@ -1269,31 +1494,19 @@ Return ONLY a valid JSON array of 2 objects with keys:
             }
           }
 
-          const useJournalismAndEssays = isEssayMode || (isMixedMode && i === 0);
-
-          if (useJournalismAndEssays) {
+          if (isEssayMode || (isMixedMode && i === 0)) {
             const buildSources = (scopeObj) => {
-              // Rotate primary sources between Pick #1 (Press/Columns first) and Pick #2 (Longform Essays/Archives first)
               const sources = i === 0
-                ? [
-                    (sq, sh) => searchGuardianJournalism(sq, sh, scopeObj),
-                    (sq, sh) => searchGdeltNewsAndColumns(sq, sh, scopeObj),
-                    (sq, sh) => searchMagazineLongform(sq, sh, scopeObj)
-                  ]
-                : [
-                    (sq, sh) => searchMagazineLongform(sq, sh, scopeObj),
-                    (sq, sh) => searchGdeltNewsAndColumns(sq, sh, scopeObj),
-                    (sq, sh) => searchGuardianJournalism(sq, sh, scopeObj)
-                  ];
+                ? [(sq) => searchGuardianJournalism(sq, scopeObj), (sq) => searchGdeltNewsAndColumns(sq, scopeObj), (sq) => searchMagazineLongform(sq, scopeObj)]
+                : [(sq) => searchMagazineLongform(sq, scopeObj), (sq) => searchGdeltNewsAndColumns(sq, scopeObj), (sq) => searchGuardianJournalism(sq, scopeObj)];
 
               if (scopeObj.scope === "timeless") {
-                sources.push((sq, sh) => searchInternetArchiveEssays(sq, sh));
-                // Scoped Wikipedia safety net: max 1 per draw, only for Timeless foundational goals
+                sources.push((sq) => searchInternetArchiveEssays(sq));
                 if (isFoundationalGoal && wikiUsedCount < 1) {
-                  sources.push(async (sq, sh) => {
-                    const res = await searchWikimediaEssays(sq, sh);
-                    if (res.length) wikiUsedCount++;
-                    return res;
+                  sources.push(async (sq) => {
+                    const r = await searchWikimediaEssays(sq);
+                    if (r.length) wikiUsedCount++;
+                    return r;
                   });
                 }
               }
@@ -1301,25 +1514,18 @@ Return ONLY a valid JSON array of 2 objects with keys:
             };
 
             let chosenArticle = null;
-            for (const searchFn of buildSources(windowInfo)) {
-              const items = await searchFn(q, isReshuffle);
-              chosenArticle = items.find(item => {
-                const lower = item.title.toLowerCase();
-                return !rejectedSet.has(lower) && !pickedTitles.has(lower);
-              });
+            for (const fn of buildSources(windowInfo)) {
+              const items = await fn(q);
+              chosenArticle = items.find(item => !seenSet.has(item.title.toLowerCase()) && !pickedTitles.has(item.title.toLowerCase()));
               if (chosenArticle) break;
             }
 
-            // Graceful fallback from 6-month window to 2-year window if a niche keyword has zero hits in the past 6 months
             if (!chosenArticle && windowInfo.scope === "contemporary") {
               windowInfo = getRollingWindow("recent");
               fallbackApplied = true;
-              for (const searchFn of buildSources(windowInfo)) {
-                const items = await searchFn(q, isReshuffle);
-                chosenArticle = items.find(item => {
-                  const lower = item.title.toLowerCase();
-                  return !rejectedSet.has(lower) && !pickedTitles.has(lower);
-                });
+              for (const fn of buildSources(windowInfo)) {
+                const items = await fn(q);
+                chosenArticle = items.find(item => !seenSet.has(item.title.toLowerCase()) && !pickedTitles.has(item.title.toLowerCase()));
                 if (chosenArticle) break;
               }
             }
@@ -1333,11 +1539,10 @@ Return ONLY a valid JSON array of 2 objects with keys:
                 venue: chosenArticle.venue,
                 format: chosenArticle.format,
                 timeScopeLabel: fallbackApplied ? `${windowInfo.label} (expanded)` : windowInfo.label,
-                difficulty: prefs.difficulty,
-                whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+                whyPicked: angle.angleExplanation || "",
                 summary: chosenArticle.summary,
                 directUrl: chosenArticle.directUrl,
-                isOpenAccess: chosenArticle.isOpenAccess,
+                isOpenAccess: true,
                 accessNote: chosenArticle.accessNote,
                 completed: false,
                 notes: ""
@@ -1346,36 +1551,24 @@ Return ONLY a valid JSON array of 2 objects with keys:
             }
           }
 
-          // Scholarly Papers or Book Chapters via OpenAlex
           const oaFormatFilter = isBookMode ? "type:book-chapter|book" : "type:article|review";
-          let candidates = await searchOpenAlexWorks(q, true, isReshuffle, oaFormatFilter, windowInfo);
-          if (!candidates.length) {
-            candidates = await searchOpenAlexWorks(q, false, isReshuffle, oaFormatFilter, windowInfo);
-          }
-          // Graceful fallback from 6 months -> 2 years if 0 hits
+          let candidates = await searchOpenAlexWorks(q, true, oaFormatFilter, windowInfo);
+          if (!candidates.length) candidates = await searchOpenAlexWorks(q, false, oaFormatFilter, windowInfo);
           if (!candidates.length && windowInfo.scope === "contemporary") {
             windowInfo = getRollingWindow("recent");
             fallbackApplied = true;
-            candidates = await searchOpenAlexWorks(q, true, isReshuffle, oaFormatFilter, windowInfo);
-            if (!candidates.length) {
-              candidates = await searchOpenAlexWorks(q, false, isReshuffle, oaFormatFilter, windowInfo);
-            }
+            candidates = await searchOpenAlexWorks(q, true, oaFormatFilter, windowInfo);
+            if (!candidates.length) candidates = await searchOpenAlexWorks(q, false, oaFormatFilter, windowInfo);
           }
 
           const chosen = candidates.find(w => {
             const title = (w.title || "").trim();
-            if (!title) return false;
-            const lower = title.toLowerCase();
-            return !rejectedSet.has(lower) && !pickedTitles.has(lower);
+            return title && !seenSet.has(title.toLowerCase()) && !pickedTitles.has(title.toLowerCase());
           });
 
           if (chosen) {
             pickedTitles.add(chosen.title.trim().toLowerCase());
-            const authors = (chosen.authorships || [])
-              .slice(0, 3)
-              .map(a => a?.author?.display_name)
-              .filter(Boolean)
-              .join(", ") || "Unknown Author";
+            const authors = (chosen.authorships || []).slice(0, 3).map(a => a?.author?.display_name).filter(Boolean).join(", ") || "Unknown Author";
             const pubDateLabel = chosen.publication_date || chosen.publication_year || "";
             const venue = chosen?.primary_location?.source?.display_name || (pubDateLabel ? `Published ${pubDateLabel}` : "");
             const linkInfo = extractRealLink(chosen);
@@ -1388,8 +1581,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
               venue: venue ? `${venue}${pubDateLabel && !venue.includes(String(pubDateLabel)) ? ` (${pubDateLabel})` : ""}` : "",
               format: chosen.type ? chosen.type.replace(/-/g, " ") : prefs.format,
               timeScopeLabel: fallbackApplied ? `${windowInfo.label} (expanded)` : windowInfo.label,
-              difficulty: prefs.difficulty,
-              whyPicked: angle.angleExplanation || `Selected to help you ${prefs.intent.toLowerCase()}.`,
+              whyPicked: angle.angleExplanation || "",
               summary: abstractSnippet || "Abstract not indexed in open metadata—click the verified link below to view the full record and text.",
               directUrl: linkInfo.url,
               isOpenAccess: linkInfo.isOpenAccess,
@@ -1401,23 +1593,22 @@ Return ONLY a valid JSON array of 2 objects with keys:
         }
 
         if (verifiedPicks.length) {
+          recordSeenTitles(verifiedPicks);
           state.readingList = verifiedPicks;
           persistState();
           renderAll();
         } else {
-          throw new Error("No matching indexed works found for those keywords in that time window. Try broadening keywords or switching Time Scope to Recent Trends (Past 2 Years).");
+          throw new Error("No matching indexed works found for those keywords in that time window.");
         }
       } catch (err) {
-        alert(`Curation failed: ${err.message}`);
+        alert(`Topic search failed: ${err.message}`);
       } finally {
-        genBtn.disabled = false;
-        reshuffleBtn.disabled = false;
-        genBtn.textContent = "✦ Curate Today's 2 Texts";
+        btn.disabled = false;
+        btn.textContent = "Search Specific Topic";
       }
     }
 
-    document.getElementById("generate-reading-btn").addEventListener("click", () => curateDailyTexts(false));
-    document.getElementById("reshuffle-reading-btn").addEventListener("click", () => curateDailyTexts(true));
+    document.getElementById("run-targeted-research-btn").addEventListener("click", runTargetedTopicResearch);
 
     // ==================== RENDER FUNCTIONS ====================
     function renderDiaryArchive() {
@@ -1466,6 +1657,8 @@ Return ONLY a valid JSON array of 2 objects with keys:
 
     function renderReadingList() {
       const container = document.getElementById("reading-list-container");
+      document.getElementById("read-email-to").value = state.readingPrefs.emailTo || currentUser?.email || "";
+      document.getElementById("read-email-client").value = state.readingPrefs.emailClient || "gmail";
       document.getElementById("read-subjects").value = state.readingPrefs.subjects;
       document.getElementById("read-intent").value = state.readingPrefs.intent;
       document.getElementById("read-difficulty").value = state.readingPrefs.difficulty;
@@ -1474,7 +1667,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
       document.getElementById("read-time").value = state.readingPrefs.time;
 
       if (!state.readingList.length) {
-        container.innerHTML = `<p class="text-sm text-stone-400 col-span-2 text-center py-8">No reading items yet. Click "Curate Today's 2 Texts" above.</p>`;
+        container.innerHTML = `<p class="text-sm text-stone-400 col-span-2 text-center py-8">No reading items yet. Click "Curate New Picks" above.</p>`;
         return;
       }
 
@@ -1521,7 +1714,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
               </div>
               <h3 class="font-serif-editorial text-xl font-semibold text-stone-900 mt-3 leading-snug">${escapeHtml(item.title)}</h3>
               <p class="text-xs font-medium text-stone-500 mt-1">by ${escapeHtml(item.author)}${item.venue ? ` · <span class="text-stone-700">${escapeHtml(item.venue)}</span>` : ""}</p>
-              ${item.whyPicked ? `<p class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 mt-3 leading-relaxed"><strong>Why this angle:</strong> ${escapeHtml(item.whyPicked)}</p>` : ""}
+              ${item.whyPicked ? `<p class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 mt-3 leading-relaxed"><strong>Research angle:</strong> ${escapeHtml(item.whyPicked)}</p>` : ""}
               <p class="text-sm text-stone-600 mt-3 leading-relaxed">${escapeHtml(item.summary)}</p>
               ${accessBlock}
             </div>
@@ -1646,7 +1839,7 @@ Return ONLY a valid JSON array of 2 objects with keys:
       const nextItem = state.readingList.find(r => !r.completed);
       document.getElementById("ov-read-done").textContent = readDone;
       document.getElementById("ov-read-total").textContent = readTotal;
-      document.getElementById("ov-read-schedule").textContent = `Daily delivery: ${state.readingPrefs.time}`;
+      document.getElementById("ov-read-mode").textContent = "Mode: Serendipity Curator";
       document.getElementById("ov-read-next").textContent = nextItem ? `Up next: ${nextItem.title}` : "Both daily readings completed!";
       renderReadingList();
     }
