@@ -141,7 +141,7 @@
       </div>
     </section>
 
-    <!-- ==================== 2. DAILY STUDY TRACKER (/goal) ==================== -->
+    <!-- ==================== 2. DAILY STUDY TRACKER (Goal) ==================== -->
     <section id="view-goal" class="view-section hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200">
         <div>
@@ -241,7 +241,6 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Main Editor -->
-        <!-- Main Editor -->
         <div class="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 shadow-sm space-y-4">
           <!-- Hidden by default; revealed only when "Draft prompt" is clicked -->
           <div id="diary-prompt-box" class="hidden flex-wrap items-center justify-between gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
@@ -292,7 +291,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-stone-200">
         <div>
           <h1 class="font-serif-editorial text-3xl font-semibold text-stone-900">Daily Curated Reading</h1>
-          <p class="text-xs text-stone-500 mt-0.5">4 open-access texts drawn across Aeon, Lit Hub, Smithsonian, Quanta, Works in Progress, Nautilus, HowStuffWorks &amp; The Guardian.</p>
+          <p class="text-xs text-stone-500 mt-0.5">4 open-access texts drawn across ProPublica, Aeon, Rest of World, Quanta, Asterisk, Works in Progress, Boston Review, The Conversation, Knowable, Lit Hub, Smithsonian, Nautilus, The Guardian &amp; HowStuffWorks.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
           <button id="curate-new-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
@@ -451,7 +450,8 @@
                 </label>
                 <label class="flex items-center gap-1.5" title="Optional free key from open-platform.theguardian.com">
                   <span>Guardian Key <span class="text-stone-400">(optional)</span>:</span>
-                  <input id="guardian-api-key" type="text" autocomplete="off" placeholder="Optional key" class="mask-secret text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-36 focus:outline-none focus:border-indigo-600" />                </label>
+                  <input id="guardian-api-key" type="text" autocomplete="off" placeholder="Optional key" class="mask-secret text-xs bg-stone-50 border border-stone-200 rounded px-2 py-1 w-36 focus:outline-none focus:border-indigo-600" />
+                </label>
               </div>
               <button id="save-read-prefs-btn" class="text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 px-3 py-1.5 rounded-lg">Save Settings</button>
             </div>
@@ -489,7 +489,8 @@
 
         <form id="email-auth-form" class="space-y-2.5">
           <input id="auth-email" type="email" required placeholder="Email address" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-stone-900" />
-        <input id="auth-password" type="text" autocomplete="off" required minlength="6" placeholder="Password (min 6 chars)" class="mask-secret w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-stone-900" />  <div class="grid grid-cols-2 gap-2 pt-1">
+          <input id="auth-password" type="text" autocomplete="off" required minlength="6" placeholder="Password (min 6 chars)" class="mask-secret w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-stone-900" />
+          <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="submit" data-mode="signin" class="py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">Sign In</button>
             <button type="button" id="email-signup-btn" class="py-2 rounded-lg bg-stone-100 text-stone-800 text-xs font-semibold hover:bg-stone-200">Create Account</button>
           </div>
@@ -514,6 +515,12 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Subtle Floating Undo Toast for Mark Read -->
+  <div id="folio-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-stone-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg border border-stone-700">
+    <span id="folio-toast-msg">Marked as read</span>
+    <button id="folio-toast-undo" class="font-semibold text-amber-300 hover:text-amber-200 underline">Undo</button>
   </div>
 
   <!-- ==================== APPLICATION LOGIC ==================== -->
@@ -566,6 +573,8 @@
       dailyGoal: 120,
       sessions: [],
       diary: {},
+      savedReadings: [],
+      readHistory: [],
       readingPrefs: {
         emailTo: "",
         emailClient: "gmail",
@@ -577,7 +586,6 @@
         time: "09:00"
       },
       seenTitles: [],
-      readHistory: [],
       readingList: [
         {
           id: "sample-1",
@@ -655,6 +663,7 @@
           ...structuredClone(defaultState),
           ...parsed,
           seenTitles: parsed.seenTitles || parsed.rejectedTitles || [],
+          savedReadings: Array.isArray(parsed.savedReadings) ? parsed.savedReadings : [],
           readHistory: Array.isArray(parsed.readHistory) ? parsed.readHistory : [],
           readingPrefs: { ...defaultState.readingPrefs, ...(parsed.readingPrefs || {}) }
         };
@@ -696,7 +705,7 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.goto));
     });
 
-    // ==================== STUDY TIMER & /goal ====================
+    // ==================== STUDY TIMER & GOAL ====================
     let timerSeconds = 25 * 60;
     let initialSeconds = 25 * 60;
     let timerInterval = null;
@@ -810,7 +819,7 @@
       document.getElementById("manual-mins").value = "";
     });
 
-    // ==================== DAILY DIARY ====================
+    // ==================== DAILY DIARY (PROMPTLESS DEFAULT + MULTI-ENTRY) ====================
     const prompts = [
       "What is one concept you understood more clearly today, and why?",
       "What idea kept returning to your mind over the past 24 hours?",
@@ -823,46 +832,143 @@
     const diaryDatePicker = document.getElementById("diary-date-picker");
     const diaryTitle = document.getElementById("diary-title");
     const diaryContent = document.getElementById("diary-content");
+    const diaryPromptBox = document.getElementById("diary-prompt-box");
     diaryDatePicker.value = todayStr();
+    let activeSubEntryIdx = 0;
+
+    function getEntriesForDate(dateKey) {
+      const raw = state.diary[dateKey];
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw;
+      return [{ id: `legacy-${dateKey}`, title: raw.title || "", content: raw.content || "", updatedAt: raw.updatedAt || Date.now() }];
+    }
+
+    document.getElementById("draft-prompt-btn").addEventListener("click", () => {
+      promptIdx = Math.floor(Math.random() * prompts.length);
+      document.getElementById("diary-prompt-text").textContent = `"${prompts[promptIdx]}"`;
+      diaryPromptBox.classList.remove("hidden");
+      diaryPromptBox.classList.add("flex");
+    });
 
     document.getElementById("new-prompt-btn").addEventListener("click", () => {
       promptIdx = (promptIdx + 1) % prompts.length;
       document.getElementById("diary-prompt-text").textContent = `"${prompts[promptIdx]}"`;
     });
 
+    document.getElementById("hide-prompt-btn").addEventListener("click", () => {
+      diaryPromptBox.classList.add("hidden");
+      diaryPromptBox.classList.remove("flex");
+    });
+
     function countWords(text) {
       return text.trim() ? text.trim().split(/\s+/).length : 0;
     }
 
-    function updateDiaryWordUI() {
-      const words = countWords(diaryContent.value);
-      document.getElementById("diary-word-count").textContent = `${words} words`;
-      document.getElementById("diary-habit-badge").classList.toggle("hidden", words < 50);
+    function getTotalWordsForDate(dateKey) {
+      return getEntriesForDate(dateKey).reduce((sum, e) => sum + countWords(e.content || ""), 0);
     }
 
-    function loadDiaryForDate(dateKey) {
-      const entry = state.diary[dateKey] || { title: "", content: "" };
+    function updateDiaryWordUI() {
+      const currentWords = countWords(diaryContent.value);
+      const dateKey = diaryDatePicker.value || todayStr();
+      const totalDayWords = getTotalWordsForDate(dateKey);
+      document.getElementById("diary-word-count").textContent = `${currentWords} words`;
+      document.getElementById("diary-habit-badge").classList.toggle("hidden", Math.max(currentWords, totalDayWords) < 50);
+    }
+
+    function renderDiaryEntrySwitcher(dateKey) {
+      const entries = getEntriesForDate(dateKey);
+      const switcher = document.getElementById("diary-entry-switcher");
+      const pills = document.getElementById("diary-entry-pills");
+      if (entries.length <= 1) {
+        switcher.classList.add("hidden");
+        return;
+      }
+      switcher.classList.remove("hidden");
+      pills.innerHTML = entries.map((e, idx) => `
+        <button data-sub-idx="${idx}" class="px-2 py-0.5 rounded-md font-medium transition ${idx === activeSubEntryIdx ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">
+          Entry ${idx + 1}
+        </button>
+      `).join("");
+      pills.querySelectorAll("[data-sub-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeSubEntryIdx = parseInt(btn.dataset.subIdx, 10);
+          loadDiaryForDate(dateKey, activeSubEntryIdx);
+        });
+      });
+    }
+
+    function loadDiaryForDate(dateKey, subIdx = 0) {
+      const entries = getEntriesForDate(dateKey);
+      activeSubEntryIdx = Math.min(subIdx, Math.max(0, entries.length - 1));
+      const entry = entries[activeSubEntryIdx] || { title: "", content: "" };
       diaryTitle.value = entry.title || "";
       diaryContent.value = entry.content || "";
+      renderDiaryEntrySwitcher(dateKey);
       updateDiaryWordUI();
     }
 
-    diaryDatePicker.addEventListener("change", () => loadDiaryForDate(diaryDatePicker.value));
+    diaryDatePicker.addEventListener("change", () => loadDiaryForDate(diaryDatePicker.value, 0));
 
     let diarySaveTimeout = null;
     function saveCurrentDiary() {
       const dateKey = diaryDatePicker.value || todayStr();
       const title = diaryTitle.value.trim();
       const content = diaryContent.value;
+      const entries = getEntriesForDate(dateKey);
+
       if (!title && !content.trim()) {
-        delete state.diary[dateKey];
+        if (entries.length > 1) {
+          entries.splice(activeSubEntryIdx, 1);
+          state.diary[dateKey] = entries;
+          activeSubEntryIdx = Math.max(0, activeSubEntryIdx - 1);
+        } else {
+          delete state.diary[dateKey];
+          activeSubEntryIdx = 0;
+        }
       } else {
-        state.diary[dateKey] = { title, content, updatedAt: Date.now() };
+        const updated = {
+          id: entries[activeSubEntryIdx]?.id || `entry-${Date.now()}`,
+          title,
+          content,
+          updatedAt: Date.now()
+        };
+        entries[activeSubEntryIdx] = updated;
+        state.diary[dateKey] = entries;
       }
-      document.getElementById("diary-save-status").textContent = "Saved";
+      document.getElementById("diary-save-status").textContent = "Auto-saved";
+      renderDiaryEntrySwitcher(dateKey);
       persistState();
       renderAll();
     }
+
+    document.getElementById("new-diary-entry-btn").addEventListener("click", () => {
+      const dateKey = diaryDatePicker.value || todayStr();
+      const entries = getEntriesForDate(dateKey);
+      if (diaryTitle.value.trim() || diaryContent.value.trim()) {
+        entries.push({ id: `entry-${Date.now()}`, title: "", content: "", updatedAt: Date.now() });
+        state.diary[dateKey] = entries;
+        activeSubEntryIdx = entries.length - 1;
+        diaryTitle.value = "";
+        diaryContent.value = "";
+        renderDiaryEntrySwitcher(dateKey);
+        updateDiaryWordUI();
+        persistState();
+      }
+      diaryTitle.focus();
+    });
+
+    document.getElementById("delete-subentry-btn").addEventListener("click", () => {
+      const dateKey = diaryDatePicker.value || todayStr();
+      const entries = getEntriesForDate(dateKey);
+      if (entries.length <= 1) return;
+      entries.splice(activeSubEntryIdx, 1);
+      state.diary[dateKey] = entries;
+      activeSubEntryIdx = Math.max(0, activeSubEntryIdx - 1);
+      persistState();
+      loadDiaryForDate(dateKey, activeSubEntryIdx);
+      renderAll();
+    });
 
     [diaryTitle, diaryContent].forEach(el => {
       el.addEventListener("input", () => {
@@ -873,7 +979,6 @@
       });
     });
 
-    document.getElementById("save-diary-btn").addEventListener("click", saveCurrentDiary);
     document.getElementById("diary-search").addEventListener("input", renderDiaryArchive);
 
     function calculateWritingStreak() {
@@ -881,8 +986,7 @@
       const d = new Date();
       while (true) {
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const entry = state.diary[key];
-        if (entry && countWords(entry.content || "") >= 50) {
+        if (getTotalWordsForDate(key) >= 50) {
           streak++;
           d.setDate(d.getDate() - 1);
         } else if (key === todayStr()) {
@@ -894,7 +998,7 @@
       return streak;
     }
 
-    // ==================== DRAWERS & SETTINGS ====================
+    // ==================== DRAWERS, TOAST & SETTINGS ====================
     const savedBtn = document.getElementById("toggle-saved-drawer-btn");
     const savedPanel = document.getElementById("saved-drawer");
     const savedCaret = document.getElementById("saved-caret");
@@ -922,7 +1026,27 @@
       drawerCaret.style.transform = isHidden ? "rotate(0deg)" : "rotate(90deg)";
     });
 
-    document.getElementById("readlog-search").addEventListener("input", renderReadLog);
+    let toastTimer = null;
+    function showUndoToast(message, onUndo) {
+      const toast = document.getElementById("folio-toast");
+      const msgEl = document.getElementById("folio-toast-msg");
+      const undoBtn = document.getElementById("folio-toast-undo");
+      if (!toast) return;
+      msgEl.textContent = message;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      undoBtn.onclick = () => {
+        clearTimeout(toastTimer);
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+        onUndo();
+      };
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 6500);
+    }
 
     const apiKeyInput = document.getElementById("gemini-api-key");
     const guardianKeyInput = document.getElementById("guardian-api-key");
@@ -951,7 +1075,7 @@
       alert("Settings saved.");
     });
 
-    // ==================== READ HISTORY SYNC HELPERS ====================
+    // ==================== READ HISTORY & SAVED SYNC HELPERS ====================
     function itemDedupeKey(item) {
       return (item.directUrl || item.title || "").trim().toLowerCase();
     }
@@ -977,6 +1101,7 @@
           state.readHistory[existingIdx] = record;
         } else {
           state.readHistory.unshift(record);
+          state.readHistory = state.readHistory.slice(0, 500);
         }
       } else {
         state.readHistory = state.readHistory.filter(h => itemDedupeKey(h) !== key);
@@ -1051,14 +1176,70 @@
       state.seenTitles = [...new Set([...(state.seenTitles || []), ...titles])].slice(-120);
     }
 
-    // ==================== 1. PURE SERENDIPITY CURATOR (DEFAULT — 4 PICKS ACROSS 8 PUBLICATIONS) ====================
+    // ==================== 1. PURE SERENDIPITY CURATOR (14 REPUTABLE NON-PAYWALLED PUBLICATIONS) ====================
     const CURATED_PUBLICATIONS = [
+      {
+        id: "propublica",
+        name: "ProPublica",
+        format: "Investigative Report",
+        rssUrl: "https://www.propublica.org/feeds/propublica/main",
+        fallbackDomain: "propublica.org"
+      },
       {
         id: "aeon",
         name: "Aeon",
         format: "Essay",
         rssUrl: "https://aeon.co/feed.rss",
         fallbackDomain: "aeon.co"
+      },
+      {
+        id: "restofworld",
+        name: "Rest of World",
+        format: "Global Tech & Culture",
+        rssUrl: "https://restofworld.org/feed/",
+        fallbackDomain: "restofworld.org"
+      },
+      {
+        id: "quanta",
+        name: "Quanta Magazine",
+        format: "Science & Math Feature",
+        rssUrl: "https://api.quantamagazine.org/feed/",
+        fallbackDomain: "quantamagazine.org"
+      },
+      {
+        id: "asterisk",
+        name: "Asterisk Magazine",
+        format: "Analytical Essay",
+        rssUrl: "https://asteriskmag.com/feed",
+        fallbackDomain: "asteriskmag.com"
+      },
+      {
+        id: "worksinprogress",
+        name: "Works in Progress",
+        format: "Longform Essay",
+        rssUrl: "https://worksinprogress.co/feed/",
+        fallbackDomain: "worksinprogress.co"
+      },
+      {
+        id: "bostonreview",
+        name: "Boston Review",
+        format: "Politics & Philosophy",
+        rssUrl: "https://www.bostonreview.net/feed/",
+        fallbackDomain: "bostonreview.net"
+      },
+      {
+        id: "theconversation",
+        name: "The Conversation",
+        format: "Scholarly Journalism",
+        rssUrl: "https://theconversation.com/us/articles.atom",
+        fallbackDomain: "theconversation.com"
+      },
+      {
+        id: "knowable",
+        name: "Knowable Magazine",
+        format: "Research Deep Dive",
+        rssUrl: "https://knowablemagazine.org/rss",
+        fallbackDomain: "knowablemagazine.org"
       },
       {
         id: "lithub",
@@ -1073,20 +1254,6 @@
         format: "Feature Article",
         rssUrl: "https://www.smithsonianmag.com/rss/latest_articles/",
         fallbackDomain: "smithsonianmag.com"
-      },
-      {
-        id: "quanta",
-        name: "Quanta Magazine",
-        format: "Science & Math Feature",
-        rssUrl: "https://api.quantamagazine.org/feed/",
-        fallbackDomain: "quantamagazine.org"
-      },
-      {
-        id: "worksinprogress",
-        name: "Works in Progress",
-        format: "Longform Essay",
-        rssUrl: "https://worksinprogress.co/feed/",
-        fallbackDomain: "worksinprogress.co"
       },
       {
         id: "nautilus",
@@ -1112,7 +1279,6 @@
     ];
 
     async function fetchPublicationFeed(pub) {
-      // Primary: RSS-to-JSON live editorial feed
       try {
         const apiUrl = new URL("https://api.rss2json.com/v1/api.json");
         apiUrl.searchParams.set("rss_url", pub.rssUrl);
@@ -1145,7 +1311,6 @@
         }
       } catch {}
 
-      // Secondary: Domain-scoped query via Algolia / HN if RSS feed is temporarily throttled
       try {
         const url = new URL("https://hn.algolia.com/api/v1/search");
         url.searchParams.set("query", pub.fallbackDomain);
@@ -1205,10 +1370,9 @@
         const readSet = new Set((state.readHistory || []).map(h => h.title.toLowerCase()));
         const TARGET_COUNT = 4;
 
-        // Shuffle all 8 publications and query 5 in parallel first
         const shuffledPubs = shuffleArray(CURATED_PUBLICATIONS);
-        const firstWave = shuffledPubs.slice(0, 5);
-        const secondWave = shuffledPubs.slice(5);
+        const firstWave = shuffledPubs.slice(0, 6);
+        const secondWave = shuffledPubs.slice(6);
 
         const picks = [];
         const usedSources = new Set();
@@ -1751,8 +1915,10 @@ Return ONLY a valid JSON array of 4 objects with keys:
       const container = document.getElementById("diary-archive-list");
       const query = document.getElementById("diary-search").value.toLowerCase();
       const keys = Object.keys(state.diary).sort().reverse().filter(k => {
-        const e = state.diary[k];
-        return !query || k.includes(query) || (e.title || "").toLowerCase().includes(query) || (e.content || "").toLowerCase().includes(query);
+        const entries = getEntriesForDate(k);
+        return !query || k.includes(query) || entries.some(e =>
+          (e.title || "").toLowerCase().includes(query) || (e.content || "").toLowerCase().includes(query)
+        );
       });
 
       if (!keys.length) {
@@ -1761,16 +1927,18 @@ Return ONLY a valid JSON array of 4 objects with keys:
       }
 
       container.innerHTML = keys.map(k => {
-        const e = state.diary[k];
-        const words = countWords(e.content || "");
+        const entries = getEntriesForDate(k);
+        const first = entries[0] || { title: "", content: "" };
+        const words = getTotalWordsForDate(k);
+        const badge = entries.length > 1 ? ` · ${entries.length} entries` : "";
         return `
           <button data-entry-date="${k}" class="w-full text-left p-3 rounded-xl border border-stone-100 hover:border-stone-300 hover:bg-stone-50 transition">
             <div class="flex items-center justify-between text-xs text-stone-400">
-              <span>${k}</span>
+              <span>${k}${badge}</span>
               <span>${words}w</span>
             </div>
-            <p class="font-medium text-sm text-stone-900 truncate mt-0.5">${escapeHtml(e.title || "Untitled Reflection")}</p>
-            <p class="text-xs text-stone-500 truncate mt-0.5">${escapeHtml(e.content || "")}</p>
+            <p class="font-medium text-sm text-stone-900 truncate mt-0.5">${escapeHtml(first.title || "Untitled Reflection")}</p>
+            <p class="text-xs text-stone-500 truncate mt-0.5">${escapeHtml(first.content || "")}</p>
           </button>
         `;
       }).join("");
@@ -1778,7 +1946,7 @@ Return ONLY a valid JSON array of 4 objects with keys:
       container.querySelectorAll("[data-entry-date]").forEach(btn => {
         btn.addEventListener("click", () => {
           diaryDatePicker.value = btn.dataset.entryDate;
-          loadDiaryForDate(btn.dataset.entryDate);
+          loadDiaryForDate(btn.dataset.entryDate, 0);
         });
       });
     }
@@ -1791,62 +1959,142 @@ Return ONLY a valid JSON array of 4 objects with keys:
         .replace(/"/g, "&quot;");
     }
 
-    function renderReadLog() {
-      const listEl = document.getElementById("readlog-list");
-      const countEl = document.getElementById("readlog-count-label");
-      const history = state.readHistory || [];
-      countEl.textContent = history.length;
+    let savedPage = 1;
+    let readLogPage = 1;
+    const LOG_PAGE_SIZE = 10;
 
-      const query = (document.getElementById("readlog-search")?.value || "").toLowerCase().trim();
-      const filtered = history.filter(h =>
-        !query ||
-        (h.title || "").toLowerCase().includes(query) ||
-        (h.author || "").toLowerCase().includes(query) ||
-        (h.venue || "").toLowerCase().includes(query) ||
-        (h.notes || "").toLowerCase().includes(query)
+    function renderSavedAndReadLogs() {
+      // 1. Saved Texts (Fixed-Height + Paginated, 10 per page)
+      const savedQuery = (document.getElementById("saved-search-input")?.value || "").toLowerCase().trim();
+      const allSaved = state.savedReadings || [];
+      const filteredSaved = allSaved.filter(s =>
+        !savedQuery ||
+        (s.title || "").toLowerCase().includes(savedQuery) ||
+        (s.author || "").toLowerCase().includes(savedQuery) ||
+        (s.venue || "").toLowerCase().includes(savedQuery) ||
+        (s.notes || "").toLowerCase().includes(savedQuery)
       );
 
-      if (!filtered.length) {
-        listEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">${history.length ? "No matching read items." : "No texts marked as read yet. Click 'Mark Read' on any card above to log it here."}</p>`;
-        return;
+      document.getElementById("saved-count-label").textContent = allSaved.length;
+      const totalSavedPages = Math.max(1, Math.ceil(filteredSaved.length / LOG_PAGE_SIZE));
+      savedPage = Math.min(savedPage, totalSavedPages);
+      const savedSlice = filteredSaved.slice((savedPage - 1) * LOG_PAGE_SIZE, savedPage * LOG_PAGE_SIZE);
+
+      const savedListEl = document.getElementById("saved-list-container");
+      if (!savedSlice.length) {
+        savedListEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">${allSaved.length ? "No matching saved texts." : "No saved texts yet. Click 'Save' on any card above to bookmark it."}</p>`;
+      } else {
+        savedListEl.innerHTML = savedSlice.map(s => {
+          const url = s.directUrl || s.link || "";
+          const hasUrl = url && /^https?:\/\//i.test(url);
+          return `
+            <div class="py-3 flex items-start justify-between gap-3">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-[11px] text-stone-400">
+                  <span class="font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded">🔖 ${escapeHtml(s.savedDate || "")}</span>
+                  ${s.venue ? `<span>${escapeHtml(s.venue)}</span>` : ""}
+                </div>
+                <p class="font-serif-editorial text-sm font-semibold text-stone-900 leading-snug">
+                  ${hasUrl
+                    ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700 underline decoration-stone-300 underline-offset-2">${escapeHtml(s.title)} ↗</a>`
+                    : escapeHtml(s.title)}
+                </p>
+                <p class="text-xs text-stone-500">by ${escapeHtml(s.author || "Staff")}</p>
+                ${s.notes ? `<p class="text-xs text-stone-600 italic truncate">"${escapeHtml(s.notes)}"</p>` : ""}
+              </div>
+              <button data-remove-saved="${escapeHtml(s.id)}" class="text-xs text-stone-400 hover:text-red-600 shrink-0">Remove</button>
+            </div>
+          `;
+        }).join("");
+
+        savedListEl.querySelectorAll("[data-remove-saved]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.savedReadings = state.savedReadings.filter(s => s.id !== btn.dataset.removeSaved);
+            persistState();
+            renderAll();
+          });
+        });
       }
 
-      listEl.innerHTML = filtered.map(h => {
-        const hasUrl = h.directUrl && /^https?:\/\//i.test(h.directUrl);
-        return `
-          <div class="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div class="space-y-1 min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 text-[11px] text-stone-400">
-                <span class="font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">✓ ${escapeHtml(h.readDate || "")}</span>
-                ${h.venue ? `<span>${escapeHtml(h.venue)}</span>` : ""}
-              </div>
-              <p class="font-serif-editorial text-base font-semibold text-stone-900 leading-snug">
-                ${hasUrl
-                  ? `<a href="${escapeHtml(h.directUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700 underline decoration-stone-300 underline-offset-2">${escapeHtml(h.title)} ↗</a>`
-                  : escapeHtml(h.title)}
-              </p>
-              <p class="text-xs text-stone-500">by ${escapeHtml(h.author || "Unknown")}</p>
-              ${h.notes ? `<p class="text-xs text-stone-700 bg-stone-50 border border-stone-200/70 rounded-lg px-2.5 py-1.5 mt-1.5"><strong>Notes:</strong> ${escapeHtml(h.notes)}</p>` : ""}
-            </div>
-            <button data-del-history="${escapeHtml(h.id)}" class="text-xs text-stone-300 hover:text-red-500 self-start shrink-0" title="Remove from Read Log">✕</button>
-          </div>
-        `;
-      }).join("");
+      document.getElementById("saved-pagination").innerHTML = filteredSaved.length > LOG_PAGE_SIZE ? `
+        <button id="saved-prev" ${savedPage <= 1 ? 'disabled class="opacity-40"' : 'class="hover:text-stone-900 font-medium"'}>← Prev</button>
+        <span>Page ${savedPage} of ${totalSavedPages} (${filteredSaved.length} total)</span>
+        <button id="saved-next" ${savedPage >= totalSavedPages ? 'disabled class="opacity-40"' : 'class="hover:text-stone-900 font-medium"'}>Next →</button>
+      ` : `<span>Showing ${filteredSaved.length} item${filteredSaved.length === 1 ? '' : 's'}</span>`;
 
-      listEl.querySelectorAll("[data-del-history]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.delHistory;
-          const target = state.readHistory.find(h => h.id === id);
-          state.readHistory = state.readHistory.filter(h => h.id !== id);
-          if (target) {
-            const activeMatch = state.readingList.find(r => itemDedupeKey(r) === itemDedupeKey(target));
-            if (activeMatch) activeMatch.completed = false;
-          }
-          persistState();
-          renderAll();
+      document.getElementById("saved-prev")?.addEventListener("click", () => { savedPage--; renderSavedAndReadLogs(); });
+      document.getElementById("saved-next")?.addEventListener("click", () => { savedPage++; renderSavedAndReadLogs(); });
+
+      // 2. Reading Log (Fixed-Height + Paginated, 10 per page, with Unmark/Undo)
+      const logQuery = (document.getElementById("read-log-search-input")?.value || "").toLowerCase().trim();
+      const history = state.readHistory || [];
+      const filteredLog = history.filter(h =>
+        !logQuery ||
+        (h.title || "").toLowerCase().includes(logQuery) ||
+        (h.author || "").toLowerCase().includes(logQuery) ||
+        (h.venue || "").toLowerCase().includes(logQuery) ||
+        (h.notes || "").toLowerCase().includes(logQuery)
+      );
+
+      document.getElementById("read-log-count-label").textContent = history.length;
+      const totalLogPages = Math.max(1, Math.ceil(filteredLog.length / LOG_PAGE_SIZE));
+      readLogPage = Math.min(readLogPage, totalLogPages);
+      const logSlice = filteredLog.slice((readLogPage - 1) * LOG_PAGE_SIZE, readLogPage * LOG_PAGE_SIZE);
+
+      const logListEl = document.getElementById("read-log-container");
+      if (!logSlice.length) {
+        logListEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">${history.length ? "No matching read items." : "No texts marked as read yet. Click 'Mark Read' on any card above to log it here."}</p>`;
+      } else {
+        logListEl.innerHTML = logSlice.map(h => {
+          const url = h.directUrl || h.link || "";
+          const hasUrl = url && /^https?:\/\//i.test(url);
+          return `
+            <div class="py-3 flex items-start justify-between gap-3">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-[11px] text-stone-400">
+                  <span class="font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">✓ ${escapeHtml(h.readDate || "")}</span>
+                  ${h.venue ? `<span>${escapeHtml(h.venue)}</span>` : ""}
+                </div>
+                <p class="font-serif-editorial text-sm font-semibold text-stone-900 leading-snug">
+                  ${hasUrl
+                    ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700 underline decoration-stone-300 underline-offset-2">${escapeHtml(h.title)} ↗</a>`
+                    : escapeHtml(h.title)}
+                </p>
+                <p class="text-xs text-stone-500">by ${escapeHtml(h.author || "Unknown")}</p>
+                ${h.notes ? `<p class="text-xs text-stone-700 bg-stone-50 border border-stone-200/70 rounded-lg px-2.5 py-1 mt-1"><strong>Notes:</strong> ${escapeHtml(h.notes)}</p>` : ""}
+              </div>
+              <button data-unmark-history="${escapeHtml(h.id)}" class="text-xs text-stone-400 hover:text-amber-700 shrink-0" title="Undo Mark Read">Unmark</button>
+            </div>
+          `;
+        }).join("");
+
+        logListEl.querySelectorAll("[data-unmark-history]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.unmarkHistory;
+            const target = state.readHistory.find(h => h.id === id);
+            state.readHistory = state.readHistory.filter(h => h.id !== id);
+            if (target) {
+              const activeMatch = state.readingList.find(r => itemDedupeKey(r) === itemDedupeKey(target));
+              if (activeMatch) activeMatch.completed = false;
+            }
+            persistState();
+            renderAll();
+          });
         });
-      });
+      }
+
+      document.getElementById("read-log-pagination").innerHTML = filteredLog.length > LOG_PAGE_SIZE ? `
+        <button id="log-prev" ${readLogPage <= 1 ? 'disabled class="opacity-40"' : 'class="hover:text-stone-900 font-medium"'}>← Prev</button>
+        <span>Page ${readLogPage} of ${totalLogPages} (${filteredLog.length} total)</span>
+        <button id="log-next" ${readLogPage >= totalLogPages ? 'disabled class="opacity-40"' : 'class="hover:text-stone-900 font-medium"'}>Next →</button>
+      ` : `<span>Showing ${filteredLog.length} item${filteredLog.length === 1 ? '' : 's'}</span>`;
+
+      document.getElementById("log-prev")?.addEventListener("click", () => { readLogPage--; renderSavedAndReadLogs(); });
+      document.getElementById("log-next")?.addEventListener("click", () => { readLogPage++; renderSavedAndReadLogs(); });
     }
+
+    document.getElementById("saved-search-input")?.addEventListener("input", () => { savedPage = 1; renderSavedAndReadLogs(); });
+    document.getElementById("read-log-search-input")?.addEventListener("input", () => { readLogPage = 1; renderSavedAndReadLogs(); });
 
     function renderReadingList() {
       const container = document.getElementById("reading-list-container");
@@ -1859,14 +2107,17 @@ Return ONLY a valid JSON array of 4 objects with keys:
       document.getElementById("read-timescope").value = state.readingPrefs.timeScope || "auto";
       document.getElementById("read-time").value = state.readingPrefs.time;
 
-      renderReadLog();
+      renderSavedAndReadLogs();
 
       if (!state.readingList.length) {
         container.innerHTML = `<p class="text-sm text-stone-400 col-span-2 text-center py-8">No reading items yet. Click "Curate New Picks" above.</p>`;
         return;
       }
 
+      const isSavedItem = (item) => state.savedReadings.some(s => itemDedupeKey(s) === itemDedupeKey(item));
+
       container.innerHTML = state.readingList.map((item, idx) => {
+        const saved = isSavedItem(item);
         const hasUrl = item.directUrl && /^https?:\/\//i.test(item.directUrl);
         const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(`"${item.title}" ${item.author}`)}`;
         const scopeBadge = item.timeScopeLabel
@@ -1903,9 +2154,14 @@ Return ONLY a valid JSON array of 4 objects with keys:
                   <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700 capitalize">Pick #${idx + 1} · ${escapeHtml(item.format)}</span>
                   ${scopeBadge}
                 </div>
-                <button data-toggle-read="${item.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${item.completed ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
-                  ${item.completed ? '✓ Read' : 'Mark Read'}
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button data-save-text="${item.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition ${saved ? 'bg-amber-50 text-amber-800 border-amber-300' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}" title="Save text so it stays even after reshuffling">
+                    ${saved ? '🔖 Saved' : 'Save'}
+                  </button>
+                  <button data-toggle-read="${item.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition ${item.completed ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
+                    ${item.completed ? '✓ Read' : 'Mark Read'}
+                  </button>
+                </div>
               </div>
               <h3 class="font-serif-editorial text-xl font-semibold text-stone-900 mt-3 leading-snug">${escapeHtml(item.title)}</h3>
               <p class="text-xs font-medium text-stone-500 mt-1">by ${escapeHtml(item.author)}${item.venue ? ` · <span class="text-stone-700">${escapeHtml(item.venue)}</span>` : ""}</p>
@@ -1921,15 +2177,47 @@ Return ONLY a valid JSON array of 4 objects with keys:
         `;
       }).join("");
 
+      container.querySelectorAll("[data-save-text]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.readingList.find(r => r.id === btn.dataset.saveText);
+          if (!item) return;
+          const key = itemDedupeKey(item);
+          const idx = state.savedReadings.findIndex(s => itemDedupeKey(s) === key);
+          if (idx >= 0) {
+            state.savedReadings.splice(idx, 1);
+          } else {
+            state.savedReadings.unshift({
+              id: `saved-${Date.now()}`,
+              title: item.title,
+              author: item.author || "Staff",
+              venue: item.venue || item.format || "Curated",
+              directUrl: item.directUrl || "",
+              savedDate: todayStr(),
+              notes: item.notes || ""
+            });
+            state.savedReadings = state.savedReadings.slice(0, 500);
+          }
+          persistState();
+          renderAll();
+        });
+      });
+
       container.querySelectorAll("[data-toggle-read]").forEach(btn => {
         btn.addEventListener("click", () => {
           const item = state.readingList.find(r => r.id === btn.dataset.toggleRead);
-          if (item) {
-            item.completed = !item.completed;
-            syncItemWithReadHistory(item);
-            persistState();
-            renderAll();
+          if (!item) return;
+          item.completed = !item.completed;
+          syncItemWithReadHistory(item);
+          if (item.completed) {
+            showUndoToast(`Marked "${item.title.slice(0, 34)}..." as read`, () => {
+              item.completed = false;
+              syncItemWithReadHistory(item);
+              persistState();
+              renderAll();
+            });
           }
+          persistState();
+          renderAll();
         });
       });
 
@@ -1938,10 +2226,12 @@ Return ONLY a valid JSON array of 4 objects with keys:
           const item = state.readingList.find(r => r.id === area.dataset.noteId);
           if (item) {
             item.notes = area.value;
+            const savedMatch = state.savedReadings.find(s => itemDedupeKey(s) === itemDedupeKey(item));
+            if (savedMatch) savedMatch.notes = area.value;
             if (item.completed) {
               syncItemWithReadHistory(item);
-              renderReadLog();
             }
+            renderSavedAndReadLogs();
             persistState();
           }
         });
@@ -2022,8 +2312,9 @@ Return ONLY a valid JSON array of 4 objects with keys:
       }).join("");
 
       // Diary stats
-      const todayEntry = state.diary[today];
-      const todayWords = todayEntry ? countWords(todayEntry.content || "") : 0;
+      const todayEntries = getEntriesForDate(today);
+      const todayEntry = todayEntries[0];
+      const todayWords = getTotalWordsForDate(today);
       const streak = calculateWritingStreak();
       document.getElementById("ov-diary-words").textContent = todayWords;
       document.getElementById("ov-diary-streak").textContent = `Current writing streak: ${streak} day${streak === 1 ? '' : 's'}`;
@@ -2078,6 +2369,7 @@ Return ONLY a valid JSON array of 4 objects with keys:
               state = {
                 ...structuredClone(defaultState),
                 ...incoming,
+                savedReadings: Array.isArray(incoming.savedReadings) ? incoming.savedReadings : [],
                 readHistory: Array.isArray(incoming.readHistory) ? incoming.readHistory : [],
                 readingPrefs: { ...defaultState.readingPrefs, ...(incoming.readingPrefs || {}) }
               };
@@ -2146,6 +2438,7 @@ Return ONLY a valid JSON array of 4 objects with keys:
           state = {
             ...structuredClone(defaultState),
             ...imported,
+            savedReadings: Array.isArray(imported.savedReadings) ? imported.savedReadings : [],
             readHistory: Array.isArray(imported.readHistory) ? imported.readHistory : []
           };
           persistState();
@@ -2163,10 +2456,5 @@ Return ONLY a valid JSON array of 4 objects with keys:
     loadDiaryForDate(todayStr());
     renderAll();
   </script>
-<!-- Subtle Floating Undo Toast for Mark Read -->
-<div id="folio-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-stone-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg border border-stone-700">
-  <span id="folio-toast-msg">Marked as read</span>
-  <button id="folio-toast-undo" class="font-semibold text-amber-300 hover:text-amber-200 underline">Undo</button>
-</div>
 </body>
 </html>
