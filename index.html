@@ -241,24 +241,36 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Main Editor -->
+        <!-- Main Editor -->
         <div class="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
+          <!-- Hidden by default; revealed only when "Draft prompt" is clicked -->
+          <div id="diary-prompt-box" class="hidden flex-wrap items-center justify-between gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
             <p id="diary-prompt-text" class="text-xs text-stone-600 italic flex-1">"What is one concept you understood more clearly today, and why?"</p>
-            <button id="new-prompt-btn" class="text-xs font-medium text-amber-700 hover:text-amber-800 shrink-0">New Prompt ↻</button>
+            <div class="flex items-center gap-3 shrink-0">
+              <button id="new-prompt-btn" class="text-xs font-medium text-amber-700 hover:text-amber-800">Another ↻</button>
+              <button id="hide-prompt-btn" class="text-xs text-stone-400 hover:text-stone-700" title="Hide prompt">✕</button>
+            </div>
           </div>
 
-       <textarea id="diary-title" rows="1" name="diary-entry-heading" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Entry headline or central thought..." class="w-full font-serif-editorial text-2xl font-semibold text-stone-900 placeholder:text-stone-300 focus:outline-none border-b border-stone-100 pb-2 resize-none overflow-hidden"></textarea>
+          <!-- Compact entry switcher (appears quietly only if a day has 2+ entries) -->
+          <div id="diary-entry-switcher" class="hidden flex items-center justify-between text-xs text-stone-500 pb-1">
+            <div id="diary-entry-pills" class="flex items-center gap-1.5"></div>
+            <button id="delete-subentry-btn" class="text-[11px] text-stone-400 hover:text-red-600">Remove entry</button>
+          </div>
 
-<textarea id="diary-content" name="diary-entry-body" rows="12" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Begin writing your thoughts, reflections, and half-formed ideas here..." class="w-full font-serif-editorial text-lg leading-relaxed text-neutral-950 placeholder:text-stone-300 focus:outline-none resize-y"></textarea>
+          <textarea id="diary-title" rows="1" name="diary-entry-heading" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Entry headline or central thought..." class="w-full font-serif-editorial text-2xl font-semibold text-stone-900 placeholder:text-stone-300 focus:outline-none border-b border-stone-100 pb-2 resize-none overflow-hidden"></textarea>
+
+          <textarea id="diary-content" name="diary-entry-body" rows="12" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Begin writing your thoughts, reflections, and half-formed ideas here..." class="w-full font-serif-editorial text-lg leading-relaxed text-stone-800 placeholder:text-stone-300 focus:outline-none resize-y"></textarea>
 
           <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-stone-100">
             <div class="flex items-center gap-3">
               <span id="diary-word-count" class="text-xs font-medium text-stone-500">0 words</span>
               <span id="diary-habit-badge" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">✓ Daily 50-word habit met</span>
             </div>
-            <div class="flex items-center gap-3">
-              <span id="diary-save-status" class="text-xs text-stone-400">Saved</span>
-              <button id="save-diary-btn" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">Save Entry</button>
+            <div class="flex items-center gap-4 text-xs">
+              <button id="draft-prompt-btn" class="text-stone-400 hover:text-stone-700 transition">Draft prompt</button>
+              <button id="new-diary-entry-btn" class="text-stone-400 hover:text-stone-700 transition">+ New entry</button>
+              <span id="diary-save-status" class="text-stone-400">Auto-saved</span>
             </div>
           </div>
         </div>
@@ -295,12 +307,17 @@
       <!-- Reading Items List (4 Daily Pieces in 2x2 Grid — Prominent Primary Focus) -->
       <div id="reading-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
 
-      <!-- Collapsible Drawers: 1) Read Log & 2) Email Settings / Targeted Topic Research -->
+      <!-- Collapsible Drawers: 1) Saved Texts, 2) Read Log & 3) Email Settings / Targeted Topic Research -->
       <div class="pt-2 space-y-3">
         <div class="flex flex-wrap items-center gap-6">
+          <button id="toggle-saved-drawer-btn" class="flex items-center gap-2 text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+            <span id="saved-caret" class="inline-block transition-transform">▸</span>
+            <span>🔖 Saved for Later (<span id="saved-count-label">0</span>)</span>
+          </button>
+
           <button id="toggle-readlog-drawer-btn" class="flex items-center gap-2 text-xs font-medium text-stone-600 hover:text-stone-900 transition">
             <span id="readlog-caret" class="inline-block transition-transform">▸</span>
-            <span>📚 Reading Log (<span id="readlog-count-label">0</span> Read)</span>
+            <span>📚 Reading Log (<span id="read-log-count-label">0</span> Read)</span>
           </button>
 
           <button id="toggle-research-drawer-btn" class="flex items-center gap-2 text-xs font-medium text-stone-500 hover:text-stone-900 transition">
@@ -309,18 +326,34 @@
           </button>
         </div>
 
-        <!-- Drawer 1: Reading Log Archive -->
+        <!-- Drawer 0: Saved Texts Archive (Fixed-Height + Paginated) -->
+        <div id="saved-drawer" class="hidden bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
+            <div>
+              <h3 class="text-sm font-semibold text-stone-900">Saved for Later</h3>
+              <p class="text-xs text-stone-500">Bookmarked pieces remain here even after you reshuffle your daily picks.</p>
+            </div>
+            <input id="saved-search-input" type="text" placeholder="Filter saved texts..." class="w-full sm:w-72 text-xs bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div id="saved-list-container" class="divide-y divide-stone-100 max-h-80 overflow-y-auto pr-1">
+            <p class="text-xs text-stone-400 text-center py-6">No saved texts yet.</p>
+          </div>
+          <div id="saved-pagination" class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs text-stone-500"></div>
+        </div>
+
+        <!-- Drawer 1: Reading Log Archive (Fixed-Height + Paginated + Unmark) -->
         <div id="readlog-drawer" class="hidden bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
             <div>
               <h3 class="text-sm font-semibold text-stone-900">Completed Reading Archive</h3>
-              <p class="text-xs text-stone-500">Every piece you mark as read is saved here along with your margin notes.</p>
+              <p class="text-xs text-stone-500">Every piece you mark as read is logged here. Click Unmark to undo accidental clicks.</p>
             </div>
-            <input id="readlog-search" type="text" placeholder="Filter by title, author, publication, or notes..." class="w-full sm:w-72 text-xs bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
+            <input id="read-log-search-input" type="text" placeholder="Filter by title, publication, or notes..." class="w-full sm:w-72 text-xs bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600" />
           </div>
-          <div id="readlog-list" class="divide-y divide-stone-100 max-h-[420px] overflow-y-auto pr-1">
+          <div id="read-log-container" class="divide-y divide-stone-100 max-h-80 overflow-y-auto pr-1">
             <p class="text-xs text-stone-400 text-center py-6">No texts marked as read yet.</p>
           </div>
+          <div id="read-log-pagination" class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs text-stone-500"></div>
         </div>
 
         <!-- Drawer 2: Email Settings & Targeted Topic Research -->
@@ -862,6 +895,15 @@
     }
 
     // ==================== DRAWERS & SETTINGS ====================
+    const savedBtn = document.getElementById("toggle-saved-drawer-btn");
+    const savedPanel = document.getElementById("saved-drawer");
+    const savedCaret = document.getElementById("saved-caret");
+
+    savedBtn?.addEventListener("click", () => {
+      const isHidden = savedPanel.classList.toggle("hidden");
+      if (savedCaret) savedCaret.style.transform = isHidden ? "rotate(0deg)" : "rotate(90deg)";
+    });
+
     const readLogBtn = document.getElementById("toggle-readlog-drawer-btn");
     const readLogPanel = document.getElementById("readlog-drawer");
     const readLogCaret = document.getElementById("readlog-caret");
@@ -2121,5 +2163,10 @@ Return ONLY a valid JSON array of 4 objects with keys:
     loadDiaryForDate(todayStr());
     renderAll();
   </script>
+<!-- Subtle Floating Undo Toast for Mark Read -->
+<div id="folio-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-stone-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg border border-stone-700">
+  <span id="folio-toast-msg">Marked as read</span>
+  <button id="folio-toast-undo" class="font-semibold text-amber-300 hover:text-amber-200 underline">Undo</button>
+</div>
 </body>
 </html>
